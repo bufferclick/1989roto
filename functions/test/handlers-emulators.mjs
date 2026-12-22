@@ -5,6 +5,7 @@ import { deleteApp, getApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getDatabase } from 'firebase-admin/database';
 import { BUFFER_GITHUB_ID, PROVIDER } from '../policy.js';
+import { bufferRole } from '../grant-buffer.js';
 
 const demo = 'demo-1989';
 assert.equal(process.env.GCLOUD_PROJECT, demo, 'Use firebase emulators:exec --project demo-1989');
@@ -15,8 +16,8 @@ process.env.ROTO_NETWORK_KEY = 'local-demo-only';
 const handlers = await import('../index.js');
 const auth = getAuth(), db = getDatabase();
 
-async function addUser(uid, githubId, staff = false) {
-  const imported = await auth.importUsers([{uid, customClaims:{bufferAdmin:staff}, providerData:[{providerId:PROVIDER,uid:githubId}]}]);
+async function addUser(uid, githubId) {
+  const imported = await auth.importUsers([{uid, customClaims:{keepThisClaim:true}, providerData:[{providerId:PROVIDER,uid:githubId}]}]);
   assert.equal(imported.successCount, 1);
   return auth.getUser(uid);
 }
@@ -30,13 +31,37 @@ async function signIn(e) {
 }
 try {
   const creator = await addUser('handler-creator','314159');
-  const staff = await addUser('handler-staff',BUFFER_GITHUB_ID,true);
+  const candidate = await addUser('handler-staff',BUFFER_GITHUB_ID);
+  assert.equal(await bufferRole(auth), 'not granted');
+  assert.equal(await bufferRole(auth, {grant:true}), 'granted and verified');
+  assert.equal(await bufferRole(auth, {grant:true}), 'already granted');
+  const staff = await auth.getUser(candidate.uid);
+  assert.deepEqual(staff.customClaims, {keepThisClaim:true,bufferAdmin:true});
+  assert.notEqual((await auth.getUser(creator.uid)).customClaims?.bufferAdmin,true);
+  console.log('PASS: verified owner lookup and grant in the Auth emulator (other claims preserved; only the linked GitHub owner promoted).');
   const old = await addUser('handler-legacy','314160');
   const get = async path => (await db.ref(path).get()).val();
   await db.ref(`submissions/${old.uid}/old-draft`).set({status:'pending'});
   await assert.rejects(signIn(event(old,'Old-Name')), {code:'permission-denied'});
   assert.equal(await get(`profiles/${old.uid}`), null);
 
+  // No blocking hook / no client create: the signed caller can bootstrap only their own
+  // new profile. Other callables still need a saved matching record.
+  const tokenFor = u => ({uid:u.uid,token:{firebase:{sign_in_provider:PROVIDER, identities:{[PROVIDER]:[u.providerData[0].uid]}}}});
+  await assert.rejects(handlers.syncProfile.run({auth:tokenFor(old),data:{}}), {code:'failed-precondition'});
+  assert.equal(await get(`profiles/${old.uid}`),null);
+  const fresh = await addUser('handler-bootstrap','314161'), who = tokenFor(fresh);
+  const path = `profiles/${fresh.uid}`;
+  await assert.rejects(handlers.submitOverlay.run({auth:who,data:{}}), {code:'failed-precondition'});
+  await assert.rejects(handlers.syncProfile.run({data:{}}), {code:'unauthenticated'});
+  await assert.rejects(handlers.syncProfile.run({auth:{uid:fresh.uid,token:tokenFor(old).token},data:{}}), {code:'permission-denied'});
+  const first = await handlers.syncProfile.run({auth:who,data:{}});
+  assert.equal(first.githubId,'314161');assert(first.joinedAt>0);assert.deepEqual(await get(path),first);
+  assert.deepEqual(await handlers.syncProfile.run({auth:who,data:{}}),first);
+  await db.ref(path).set({username:'legacy',joinedAt:1});
+  await assert.rejects(handlers.syncProfile.run({auth:who,data:{}}),{code:'failed-precondition'});
+  assert.deepEqual(await get(path),{username:'legacy',joinedAt:1});
+  console.log('PASS: server profile bootstrap without a blocking hook or client write, repeat no-op, and legacy/orphan/identity denials.');
   const e = event(creator,'First-Creator');
   await handlers.checkRegistration.run(e);
   const principal = await signIn(e), start = await get(`profiles/${creator.uid}`);
