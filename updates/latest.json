@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "version": "26.6",
+  "versionCode": 26006,
+  "channel": "preview",
+  "package": "app.buffer.n1989",
+  "apk": "downloads/1989.26.6.apk",
+  "bytes": 5232601,
+  "sha256": "9e277d7a52458a97b19e100a5a7efd811fa86ea6f3e1f930fea7761c3b14d614"
+}
