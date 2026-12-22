@@ -43,3 +43,10 @@ test("draft, review, owner edits and stale moderation are isolated", () => {
   assert.equal(v.live.title, "Clock");
   assert.equal(v.status, "rejected");
 });
+
+test('registration hook rejects reserved and out-of-policy names without locking out old sign-ins', async () => {
+  const {canRegister} = await import('../policy.js');
+  for (const s of ['bbbb','a'.repeat(15)]) assert(canRegister(s));
+  for (const s of ['buf','buffer','a'.repeat(16),'@abc','a.bcd',null]) assert(!canRegister(s));
+  assert.equal(handleFromEmail('abc@users.1989.invalid'),'abc');
+});

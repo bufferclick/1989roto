@@ -1,10 +1,10 @@
 {
   "name": "1989-mod-archive",
-  "version": "26.4.0",
+  "version": "26.6.1",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build-publisher.mjs && node build.mjs",
+    "build": "node build.mjs",
     "test": "node --test test/*.test.mjs",
     "serve": "node serve.mjs",
     "check:browser": "node check/board-browser.mjs"

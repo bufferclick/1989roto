@@ -13,6 +13,7 @@ import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
 import {
   handleFromEmail,
+  canRegister,
   fields,
   text,
   SLOT,
@@ -210,7 +211,7 @@ async function checkNetwork(e) {
 const blocking = { region, secrets: [secret] };
 export const checkRegistration = beforeUserCreated(blocking, async (e) => {
   const h = handleFromEmail(e.data?.email);
-  if (!h || h === "buffer")
+  if (!canRegister(h))
     throw new BlockingError("permission-denied", "Unavailable username.");
   await checkNetwork(e);
 });

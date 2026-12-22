@@ -39,3 +39,10 @@ test("query, category and sort compose without mutating the catalogue", () => {
   );
   assert.deepEqual(rows, [a, b]);
 });
+
+test('new handles are 4–15; legacy creators and logins remain readable', async () => {
+  const {validHandle,signupHandle} = await import('../src/catalog.js');
+  for (const s of ['aaaa','a_12','a'.repeat(15)]) assert.equal(signupHandle(s),true);
+  for (const s of ['abc','a'.repeat(16),'1abc','a b c','@abcd','éabc','abcd!']) assert.equal(signupHandle(s),false);
+  assert(validHandle('abc')); assert(validHandle('a'.repeat(24)));
+});
