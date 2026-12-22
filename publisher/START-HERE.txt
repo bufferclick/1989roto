@@ -1,0 +1,44 @@
+1989 / Mobile publishing on Android (arm64) — V26.4
+
+1. Open the GitHub release in a browser signed in to the private repository:
+   https://github.com/bufferclick/1989/releases/tag/roto-v26.4
+   Save 1989-publisher-android-arm64.zip and 1989roto-26.4.zip in Downloads.
+   The first is the phone helper. The second is the site to publish: keep it zipped.
+2. Install Termux from its official F-Droid distribution or the termux/termux-app
+   GitHub project. Use a current version. No root, Windows or Shizuku is needed.
+3. In Termux, run these commands. Grant Android's file permission when prompted.
+
+   pkg install gh unzip
+   termux-setup-storage
+   mkdir -p "$HOME/1989-publisher"
+   unzip -o "$HOME/storage/downloads/1989-publisher-android-arm64.zip" -d "$HOME/1989-publisher"
+   cd "$HOME/1989-publisher"
+   chmod 700 1989-publisher
+   ./1989-publisher
+
+   Run the binary in the Termux home, not directly from shared Downloads.
+   The kit is for a 64-bit ARM Android phone. If uname -m does not say aarch64,
+   build from publisher/local/ with Go for your device instead.
+4. The helper opens the HTML publisher in the phone browser. If it doesn't,
+   copy the private URL printed in Termux into your own phone's browser. Do not
+   share the URL. Keep Termux running until the commit has been verified.
+5. Leave the prefilled account and repository. Tap Sign in with GitHub if gh
+   isn't already signed in as bufferclick. Complete GitHub's official sign-in;
+   if it asks for a device code, see the Termux window. Never paste a credential
+   into publisher.html. Tap the ZIP picker, select 1989roto-26.4.zip, then
+   Review files. Check the SHA-256, paths, destination main branch and changes.
+   Confirm, then tap Publish to GitHub. The result includes the commit URL.
+6. Close Termux's publisher session with Ctrl+C. If the branch changed, review
+   again rather than forcing a push. No unrelated paths are removed.
+
+The helper uses a random loopback port, origin and session checks and the local
+gh login. HTML served from a public website or opened as a file has no access
+to that login. The source is included as publisher.html; the page also has a
+View and copy this HTML code control. No code is downloaded or executed by the
+ZIP reviewer. File contents are sent to GitHub only after explicit confirmation.
+
+The site is a separate deliverable. GitHub Pages must serve main / (root) with
+CNAME=1989.ro.to. Publish database.rules.json and follow ops/FIREBASE.md to
+configure Auth, functions, the Buffer role and the two public web-app values.
+A site commit does not deploy Firebase. The Windows EXE in the site ZIP is the
+mod authoring compiler; you do not need it to publish a site from your phone.

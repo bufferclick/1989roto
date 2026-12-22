@@ -1,0 +1,9 @@
+node_modules/
+web/dist/
+__pycache__/
+.firebase/
+*.log
+.env*
+*.pem
+*.p12
+*service-account*.json

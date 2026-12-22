@@ -1,0 +1,134 @@
+1989 by Buffer — ROTO author instructions
+Edition 26.4 | Recompiled Object & Tweak Overlay | schema 1
+
+1. What you can build
+
+A .roto is a bundle of named data resources for an Android host that supports
+ROTO API 1. It is not a general-purpose plugin system. Give each entry a path
+and a meaning that the host actually documents. Merely changing a filename
+won't create a timer, skip a splash screen or add a menu. This release contains
+no confirmed resource map for the stock Granny: Legacy APK. Do not include a
+DLL, APK, DEX, native library, script, modified game binary or someone else's
+assets without permission.
+
+2. Start from a folder, not a game installation
+
+Copy examples/field-clock to a new working folder:
+
+    my-overlay/
+      roto.json
+      overlay/
+        hud/
+          clock.json
+
+Example roto.json (UTF-8, exactly these five fields):
+
+    {
+      "id": "buffer.field-clock",
+      "title": "Field Clock",
+      "creator": "Buffer",
+      "version": "1.0",
+      "target": "granny-legacy-android"
+    }
+
+Use your own stable ID and creator name. An ID starts with a lowercase letter.
+Its first component contains lowercase letters or digits, followed by one to
+six more components separated by . or -. Each following component contains
+at least one lowercase letter or digit. Maximum: 64 characters. Versions use
+two or three numeric components of one to four digits, e.g. 1.0 or 1.2.10.
+All five strings must be nonempty single lines, with no surrounding whitespace
+and no more than 96 UTF-8 bytes each. The author manifest is at most 8 KiB.
+
+Example overlay/hud/clock.json:
+
+    {"clockStyle":"stopwatch","textColor":"#f1e6d1"}
+
+This illustrates a data file, not a working in-game stopwatch.
+
+3. Files and limits
+
+Use 1–64 files below overlay/. A file may be at its root or nested up to five
+folders below it. Each path component starts with a lowercase letter or digit;
+use lowercase letters, digits, hyphens and underscores thereafter. Limit each
+component to 48 characters (before the extension on a filename). No spaces,
+absolute paths, links, junctions, hidden project files or duplicate entries.
+Use a clean working folder, not a repository with a .git directory inside it.
+
+  .json  UTF-8 JSON object or array
+  .txt   UTF-8 text
+  .png   PNG data with the standard PNG signature
+
+Each payload must be nonempty and at most 4 MiB. Total payload: at most
+16 MiB. The desktop compiler caps the source tree at 512 entries. The Android
+reader also rejects archives larger than 17 MiB. It checks the declared byte
+counts and SHA-256 digests before installing anything into the stack. These
+checks detect damage, not author identity or suitability for a particular game.
+
+4. Compile on Windows (x64)
+
+Use roto-mod-compiler.exe from Buffer’s companion kit or the published site. Compare its
+SHA-256 with the matching SHA256SUMS.txt. The executable is not Authenticode-signed; if
+your machine's policy doesn't allow it, build from source using step 7 instead.
+No Electron, game install, external runtime or administrator permission needed.
+
+Double-click the compiler, select the folder containing roto.json, then choose
+a NEW .roto file outside that folder. The compiler does not overwrite existing
+files. Cancel either picker to stop. With no changes to the inputs, a given
+compiler build produces the same bytes. There is also a command-line form:
+
+    .\roto-mod-compiler.exe .\examples\field-clock .\my-clock.roto
+
+For a console-oriented platform build use the same two arguments. If compilation
+fails, check the filename shown, the target spelling, JSON syntax, size limits
+and whether the destination exists. Work on copies; do not select the game's
+source tree or installed APK.
+
+5. Import and test
+
+Install 1989.26.4.apk on Android 9 or newer. Install Granny: Legacy separately.
+Confirm its launcher package or identify the installed copy using the original
+APK. In Library, tap the bottom “import .roto(s)” button and select up to 16 packages per picker visit. Keep
+your originals. The manager stores validated copies in its own private library.
+Standard doesn't require Shizuku. Optional Shizuku requires its service to be
+running and permission granted; it transfers only the selected file descriptors.
+
+The manager keeps up to 32 packages. A new import goes to the top. For a given
+resource path, the highest enabled entry wins. “Manage overlay” lets you move,
+enable, disable or remove it. To replace an existing ID, remove the old copy
+first. Uninstalling 1989 removes its private library, not your original files.
+
+A paired host that implements the API declares integer manifest metadata
+app.buffer.n1989.ROTO_API=1. It queries content://app.buffer.n1989.overlays/v1/stack
+for enabled IDs, versions and titles, then opens a known resource for reading,
+for example content://app.buffer.n1989.overlays/v1/files/overlay/hud/clock.json.
+The provider checks the paired package, signer and caller's UID. The host must
+implement what each resource means. 1989 never injects or executes the archive.
+A successful import on an unsupported game is a local stack, not a gameplay test.
+
+6. Publish a listing
+
+Use https://1989.ro.to/ once the operator has deployed the catalogue. Sign in,
+choose “Submit a mod”, and enter a title, description, category, HTTPS thumbnail,
+GitHub profile and download URL. Use your own thumbnail or one you can license.
+GitHub supplies the avatar only. Download URLs must start with exactly:
+
+    https://karnlinks.pages.dev/
+
+Upload/host the package yourself; a listing stores the link, not the binary.
+Buffer reviews each revision. Check “My submissions” for the result and any
+rejection reason. Edits go back into review; the last approved revision stays
+public. Do not advertise an in-game effect unless you tested the specific host,
+mod version, Android device and stack order.
+
+7. Rebuild the desktop compiler
+
+Use Go 1.25.5 (no third-party Go modules). From compiler/ run:
+
+    go test ./...
+    go build -trimpath -buildvcs=false -ldflags="-s -w -H=windowsgui -buildid=" -o ../roto-mod-compiler.exe .
+
+Run the build command on Windows x64, or set GOOS=windows, GOARCH=amd64,
+CGO_ENABLED=0 when cross-compiling. On macOS or Linux use “go run . SOURCE
+NEW-FILE.roto” without the Windows linker flags. tools/compiler.py is the
+Python 3.10+ reference packer; compressed bytes may differ across implementations,
+but paths, manifest fields and file digests must agree.

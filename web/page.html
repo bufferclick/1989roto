@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-base="$BASE" data-route="$ROUTE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#202020">
+  <meta name="referrer" content="no-referrer">
+  <title>1989 ROTO File Archive</title>
+  <link rel="icon" href="$BASEart/sigil.svg">
+  <link rel="stylesheet" href="$BASEarchive.css">
+  <script defer src="$BASEpublic-config.js"></script>
+  <script type="module" src="$BASEapp.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to files</a>
+  <div class="site">
+    <div class="utility"><span>Buffer’s mod pages</span><a href="https://github.com/bufferclick/1989roto">Website source</a></div>
+    <header class="mast">
+      <a class="brand" href="$BASE" aria-label="1989 ROTO home"><img src="$BASEart/1989-transparent.svg" alt="1989" width="112" height="72"></a>
+      <div class="brand-copy"><h1>ROTO File Archive</h1><p>Granny: Legacy modifications for Android</p></div>
+    </header>
+    <div class="menubar">
+      <nav aria-label="Main navigation">
+        <a href="$BASE#catalog" data-nav="catalog">Downloads</a>
+        <a href="$BASE#bulletin" data-nav="bulletin">Announcements</a>
+        <a href="$BASE#manual" data-nav="manual">User guide</a>
+      </nav>
+      <button type="button" id="account"><span>Sign in</span></button>
+    </div>
+    <div class="crumb"><a href="$BASE">1989 Mods</a> <span aria-hidden="true">»</span> <b id="location">$LOCATION</b></div>
+    <main class="layout" id="content" tabindex="-1">
+      <div class="boards">
+        <!-- These are project files, not submitted mods. They work without JavaScript or Firebase. -->
+        <section class="board" id="project-files" $PROJECT_HIDDEN aria-labelledby="project-title">
+          <div class="bar"><h2 id="project-title">Files from Buffer</h2><a href="https://github.com/bufferclick/1989/releases">Release history</a></div>
+          <table class="directory"><thead><tr><th scope="col">File / description</th><th scope="col">Platform</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><div class="file"><span class="file-icon" aria-hidden="true">APK</span><div><a href="https://github.com/bufferclick/1989/releases/tag/v26.4">1989 Mod Manager v26.4</a><small>Import and arrange overlays. Private GitHub release.</small></div></div></th><td>Android 9+</td></tr>
+              <tr><th scope="row"><div class="file"><span class="file-icon" aria-hidden="true">EXE</span><div><a href="$BASEroto-mod-compiler.exe" download>ROTO Mod Compiler</a><small>Build a package from your mod’s source folder.</small></div></div></th><td>Windows x64</td></tr>
+              <tr><th scope="row"><div class="file"><span class="file-icon" aria-hidden="true">ROTO</span><div><a href="$BASEfield-clock.roto" download>Field Clock — example file</a><small>A small reference package for testing an import.</small></div></div></th><td>1989</td></tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="board" id="view" aria-label="Archive page"><div class="bar"><h2>$VIEW_TITLE</h2></div><p class="empty">$FALLBACK</p></section>
+      </div>
+      <aside class="rail" aria-label="File archive information">
+        <section class="board"><div class="bar"><h2>File submissions</h2></div><div class="boxcopy"><p>Have a .roto to share? Sign in to submit it for review.</p><button class="button primary" id="submit" type="button">Submit a mod</button><a class="rail-link" href="$BASE#desk">My submissions</a></div></section>
+        <section class="board"><div class="bar"><h2>Author resources</h2></div>
+          <ul class="linklist"><li><a href="$BASEroto-mod-instructions.readme" download>Author instructions</a></li><li><a href="$BASE#manual">Working with .roto files</a></li><li><a href="https://github.com/bufferclick/1989roto">1989 ROTO on GitHub</a></li><li><a href="https://github.com/bufferclick/1989">1989 on GitHub</a></li></ul>
+        </section>
+        <section class="board"><div class="bar"><h2>About this archive</h2></div><div class="boxcopy"><p><b>ROTO</b> stands for Recompiled Object &amp; Tweak Overlay. Buffer reviews community listings before they appear here.</p></div></section>
+      </aside>
+    </main>
+    <footer><span>1989 ROTO by Buffer. Unofficial Granny: Legacy archive.</span><span><a href="$BASEdownloads.html">Downloads index</a> · <a href="$BASEadmin/">Staff access</a></span></footer>
+  </div>
+  <dialog id="sheet"><form method="dialog" class="dialog-head"><b>1989 ROTO</b><button class="x" aria-label="Close dialog" value="close">×</button></form><div id="dialog-body"></div></dialog>
+  <div id="toast" role="status" class="toast"></div>
+</body>
+</html>
