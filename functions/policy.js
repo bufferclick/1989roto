@@ -1,6 +1,7 @@
 // Pure policy shared by callable handlers and tests. Never trust client owner, status or avatar.
 export const CATEGORIES = ["Gameplay", "Visuals", "Utilities", "Other"];
 export const HANDLE = /^[a-z][a-z0-9_]{2,23}$/;
+export const canRegister = (name) => typeof name === 'string' && /^[a-z][a-z0-9_]{3,14}$/.test(name) && name !== 'buffer';
 export const SLOT = /^[-_a-zA-Z0-9]{20}$/;
 export function handleFromEmail(s) {
   const [name, domain, ...rest] = String(s || "").split("@");

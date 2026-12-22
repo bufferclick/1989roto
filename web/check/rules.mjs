@@ -57,6 +57,20 @@ try {
   await assertSucceeds(buffer.ref("submissions").once("value"));
   await assertFails(buffer.ref("catalog/a").set({ title: "Unreviewed" }));
   await assertFails(buffer.ref("private/lastNetwork").once("value"));
+  const stamp = {'.sv':'timestamp'};
+  const record = name => ({username:name,joinedAt:stamp});
+  const path = id => `profiles/${id}`;
+  await assertSucceeds(who('four').ref(path('four')).set(record('four')));
+  await assertFails(who('four').ref(path('four')).update({password:'forbidden field'}));
+  await assertFails(who('four').ref(path('four')).remove());
+  const max='a'.repeat(15); await assertSucceeds(who(max).ref(path(max)).set(record(max)));
+  for (const id of ['abc','a'.repeat(16),'buffer']) await assertFails(who(id).ref(path(id)).set(record(id)));
+  await assertFails(who('tester').ref(path('somebody')).set(record('tester')));
+  await assertFails(who('tester').ref(path('tester')).set(record('othername')));
+  await assertFails(who('tester').ref(path('tester')).set({...record('tester'),password:'forbidden field'}));
+  await assertFails(who('tester').ref(path('tester')).set({...record('tester'),joinedAt:1}));
+  await assertFails(guest.ref(path('tester')).set(record('tester')));
+  await assertFails(who('tester',{firebase:{sign_in_provider:'anonymous'}}).ref(path('tester')).set(record('tester')));
   await env.withSecurityRulesDisabled(async (c) =>
     c.database().ref("bans").set({ owner: true, buffer: true }),
   );

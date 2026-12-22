@@ -4,6 +4,7 @@ import {
   imageURL,
   validGitHub,
   catalogRows,
+  signupHandle,
   filterRows,
   readPublic,
 } from "./catalog.js";
@@ -17,10 +18,11 @@ import {
   pageHead,
   issue,
   formFlow,
+  passwordField,
 } from "./dom.js";
 
 const base = document.documentElement.dataset.base,
-  adminPage = document.documentElement.dataset.route === "admin";
+  entry = document.documentElement.dataset.route, adminPage = entry === "admin";
 const config = window.ROTO_CONFIG || {},
   ready = Boolean(window.isSecureContext && config.apiKey && config.appId);
 const view = $("#view"),
@@ -31,11 +33,8 @@ let api,
   authError = false,
   epoch = 0,
   toastTimer;
-const goto = (name) => {
-  if (adminPage) location.assign(base + "#" + name);
-  else if (location.hash === "#" + name) render(true);
-  else location.hash = name;
-};
+const destinations = {home:"", catalog:"mods/", manual:"mods/#manual", bulletin:"mods/#bulletin", desk:"account/", account:"account/", admin:"admin/"};
+const goto = name => { const url = new URL(base + destinations[name], location.href); if (url.href === location.href) render(true); else location.assign(url); };
 function toast(s) {
   const e = $("#toast");
   e.textContent = s;
@@ -53,7 +52,7 @@ sheet.addEventListener("close", () => {
 function authDialog(create = false, next = "desk") {
   if (!ready || authError || loadingAuth || !api) {
     modal(
-      "Account desk",
+      "Account",
       el(
         "p",
         {},
@@ -67,97 +66,58 @@ function authDialog(create = false, next = "desk") {
     );
     return;
   }
-  const f = el(
-    "form",
-    {},
-    field("handle", "Username", {
-      minlength: 3,
-      maxlength: 25,
-      autocomplete: "username",
-      placeholder: "your_handle",
-    }),
-    field("password", "Password", {
-      type: "password",
-      minlength: create ? 10 : 1,
-      maxlength: 256,
-      autocomplete: create ? "new-password" : "current-password",
-    }),
-    el(
-      "div",
-      { class: "actions" },
-      el(
-        "button",
-        { class: "button primary", type: "submit" },
-        create ? "Create account" : "Sign in",
-      ),
-      btn(
-        create ? "Already registered?" : "Create an account",
-        () => authDialog(!create, next),
-        "text-action",
-      ),
-    ),
-  );
-  modal(
-    create ? "Create a creator account" : "Sign in to the archive",
-    el(
-      "p",
-      {},
-      create
-        ? "Choose a username and a password of at least 10 characters. No account is needed to browse."
-        : "Sign in to manage your own submissions.",
-    ),
-    formFlow(f, async (d) => {
-      await api.enter(d.handle, d.password, create);
-      sheet.close();
-      if (next === "submit") submitDialog();
-      else if (adminPage) render();
-      else goto("desk");
-    }),
-  );
-}
-function accountMenu() {
-  if (!user) {
-    authDialog();
-    return;
+  const handleField = (signup, value = '') => field('handle', 'Username', {
+    minlength: signup ? 4 : 3, maxlength: signup ? 15 : 25,
+    ...(signup ? {pattern:'[A-Za-z][A-Za-z0-9_]{3,14}'} : {}),
+    autocomplete:'username', autocapitalize:'none', spellcheck:'false', placeholder:'your_name',
+  }, value);
+  const submit = text => el('button', {class:'button primary', type:'submit'}, text);
+  const focusFirst = () => sheet.querySelector('#dialog-body input')?.focus();
+  function complete(form, handle, signup) {
+    return formFlow(form, async values => {
+      await api.enter(handle ?? values.handle, values.password, signup);
+      // Clear even when routing retains the document in the browser's back/forward cache.
+      form.reset(); sheet.close();
+      if (next === 'submit') submitDialog(); else if (adminPage) render(); else goto('account');
+    });
   }
-  modal(
-    "@" + user.handle,
-    el(
-      "div",
-      { class: "stack" },
-      btn(
-        "My submissions",
-        () => {
-          sheet.close();
-          goto("desk");
-        },
-        "button primary",
-      ),
-      user.admin
-        ? el(
-            "a",
-            { class: "button ghost", href: base + "admin/" },
-            "Moderation desk",
-          )
-        : null,
-      btn(
-        "Sign out",
-        async () => {
-          try {
-            await api.leave();
-            sheet.close();
-            toast("Signed out.");
-          } catch (e) {
-            toast(issue(e));
-          }
-        },
-        "button ghost",
-      ),
-    ),
-  );
+  function chooseName(previous = '') {
+    const f = el('form', {}, handleField(true, previous), el('div', {class:'actions'}, submit('Next'),
+      btn('Already registered?', () => authDialog(false, next), 'text-action')));
+    modal('Create an account', el('p', {}, '1 of 2 · Choose a username. Use 4–15 letters, digits or underscores, starting with a letter. Names are not case-sensitive.'),
+      formFlow(f, ({handle}) => {
+        const name=handle.toLowerCase();
+        if (!signupHandle(name)) throw Error('Choose a username between 4 and 15 characters.');
+        if (name === 'buffer') throw Error('That username is reserved.');
+        choosePassword(name);
+      }));
+    focusFirst();
+  }
+  function choosePassword(name) {
+    const f = el('form', {}, el('input',{type:'hidden',name:'handle',autocomplete:'username',value:name}), passwordField(true),
+      el('div',{class:'actions'},submit('Create account'),btn('Change username',()=>chooseName(name),'text-action')));
+    modal('Choose a password', el('p',{},`2 of 2 · @${name}. Use at least 10 characters. Only Firebase Authentication receives your password.`),complete(f,name,true));
+    f.querySelector('[name=password]').focus();
+  }
+  if (create) { chooseName(); return; }
+  const f=el('form', {}, handleField(false), passwordField(false), el('div',{class:'actions'},submit('Sign in'),
+    btn('Create an account', () => authDialog(true,next),'text-action')));
+  modal('Sign in', el('p',{},'Use your username and password.'),complete(f,null,false)); focusFirst();
 }
-$("#account").onclick = accountMenu;
-$("#submit").onclick = () => submitDialog();
+$("#submit")?.addEventListener("click", () => submitDialog());
+function profile(key) {
+  if (!user) {
+    const pane = el("section", {class:"profile"}, el("h2",{},"Creator account"),
+      el("p",{},loadingAuth ? "Checking your session…" : "Sign in to submit mods and see their review status. You don’t need an account to download files."));
+    if (!ready || authError) pane.append(el("p",{role:"status"}, !ready ? "Accounts aren’t configured on this site yet." : "The account service is unavailable. Reload to reconnect."));
+    else if (!loadingAuth) pane.append(el("div",{class:"actions"}, btn("Sign in",()=>authDialog(),"button primary"),btn("Create an account",()=>authDialog(true),"button ghost")));
+    view.append(pane); return;
+  }
+  const controls = el("div",{class:"actions"}, user.admin ? el("a",{href:base+"admin/",class:"button ghost"},"Moderation desk"):null,
+    btn("Sign out", async()=>{try { await api.leave(); toast("Signed out."); } catch(e) { toast(issue(e)); }},"button ghost"));
+  view.append(el("section",{class:"profile"},el("h2",{},"@"+user.handle),el("dl",{},el("dt",{},"Member since"),el("dd",{},date(user.joinedAt))),controls));
+  desk(false,key);
+}
 function submitDialog(row) {
   if (!user) {
     authDialog(false, "submit");
@@ -262,6 +222,8 @@ function empty(s, action) {
     action,
   );
 }
+const featured = Object.freeze({id:"buffer.legacy-granny", title:"Legacy: Granny", creator:"buffer", github:"bufferclick", category:"Visuals", version:"1.0",
+  description:"Supplies “Legacy: Granny” below the main menu title in a compatible host. Tested with 1989 v26.5: the subtitle did not appear in Granny: Legacy Mobile 1.3.3.", download:base+"downloads/Legacy-Granny.roto",publishedAt:0});
 const date = (millis) =>
   new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
     new Date(millis),
@@ -269,7 +231,7 @@ const date = (millis) =>
 function card(v) {
   const thumb = el("div", { class: "thumb" }),
     url = imageURL(v.thumbnail);
-  const noThumb = el("span", { class: "no-thumb" }, "No thumbnail");
+  const noThumb = el("span", { class: "no-thumb" }, v === featured ? "Aa" : "ROTO");
   thumb.append(noThumb);
   if (url) {
     const img = el("img", {
@@ -294,9 +256,9 @@ function card(v) {
       el(
         "div",
         { class: "cardfoot" },
-        credit(v.creator, v.github),
-        el("span", { class: "meta" }, `${v.category} · ${date(v.publishedAt)}`),
-        ext("Download .roto", v.download, "text-action"),
+        v === featured ? el("span",{class:"credit"},"Buffer") : credit(v.creator, v.github),
+        el("span", { class: "meta" }, `${v.category} · ${v === featured ? "v1.0" : date(v.publishedAt)}`),
+        v === featured ? el("a", {href:v.download,download:"Legacy-Granny.roto",class:"text-action"},"Download .roto") : ext("Download .roto", v.download, "text-action"),
       ),
     ),
   );
@@ -322,7 +284,8 @@ async function catalogue(key) {
       "aria-label": "Filter by category",
     }),
     results = el("div", {}, empty("Reading the public catalogue…"));
-  let rows = null;
+  let rows = [featured];
+  const network = el("div", {class:"network",role:"status"});
   function paint() {
     for (const b of chips.querySelectorAll("button"))
       b.setAttribute(
@@ -374,22 +337,17 @@ async function catalogue(key) {
     pageHead("Mod catalogue"),
     el("div", { class: "tools" }, el("label", { class: "searchbox" }, "Search:", q), sort),
     chips,
-    results,
+    network, results,
   );
   paint();
   try {
     const data = await readPublic("catalog");
     if (key !== epoch) return;
-    rows = catalogRows(data);
+    rows = [featured, ...catalogRows(data)];
     paint();
   } catch {
     if (key !== epoch) return;
-    results.replaceChildren(
-      empty(
-        "The community catalogue is unavailable. The project downloads above are still available.",
-        btn("Retry", () => render()),
-      ),
-    );
+    network.replaceChildren("Community listings couldn’t load. Buffer’s mod is still available.",btn("Retry",()=>render()));
   }
 
 }
@@ -450,49 +408,19 @@ function manual() {
       el(
         "p",
         {},
-        "Start from the included field-clock source folder. Edit roto.json and the files inside overlay/, then open the Windows compiler and select that folder. Save the .roto outside the source folder.",
+        "Put roto.json beside your overlay/ folder. Include only the PNG, JSON or text files that a cooperating host expects. Choose the source folder in the Windows compiler and save the .roto outside that folder.",
       ),
-      el(
-        "div",
-        { class: "actions" },
-        el(
-          "a",
-          {
-            href: base + "roto-mod-compiler.exe",
-            download: "roto-mod-compiler.exe",
-            class: "button ghost",
-          },
-          "Windows compiler",
-        ),
-        el(
-          "a",
-          {
-            href: base + "roto-mod-instructions.readme",
-            download: "roto-mod-instructions.readme",
-            class: "under",
-          },
-          "Author instructions",
-        ),
-        el(
-          "a",
-          {
-            href: base + "field-clock.roto",
-            download: "field-clock.roto",
-            class: "under",
-          },
-          "Example .roto",
-        ),
-      ),
+      el("a",{href:base+"downloads/roto-mod-compiler.exe", download:"",class:"button ghost"},"Windows compiler"),
       el("h3", {}, "03. Arrange the stack"),
       el(
         "p",
         {},
-        "Install 1989 on Android, pair your installed Granny: Legacy, then choose “import .roto(s)”. Use the Edit button beside a file to enable, reorder or remove a package. At each path, the first enabled overlay in the list wins.",
+        "Install 1989 on Android, pair the game in Setup, then choose “import .roto(s)”. Use the Edit button beside a file to enable, reorder or remove a package. At each path, the first enabled overlay in the list wins.",
       ),
       el(
         "p",
         {},
-        "Both Standard and Shizuku modes stage a private local stack. In-game effects require explicit support from the game. Importing a package does not add that support.",
+        "“Enabled” means a file is in your load order, not that it changed the game. If the game supports ROTO, use “Launch with mods” and check its receipt. Otherwise 1989 offers “Open game” only. Neither import mode edits or re-signs the game APK.",
       ),
       el("h3", {}, "04. Submit to the catalogue"),
       el(
@@ -678,33 +606,30 @@ async function desk(admin, key) {
   }
 }
 function route() {
-  const h = location.hash.slice(1);
-  return adminPage
-    ? "admin"
-    : ["catalog", "bulletin", "manual", "desk"].includes(h)
-      ? h
-      : "catalog";
+  if (entry !== "mods") return entry;
+  const h = location.hash.slice(1); return ["bulletin", "manual"].includes(h) ? h : "catalog";
 }
 function render(scroll = false) {
-  const current = route(),
-    key = ++epoch;
-  view.replaceChildren();
-  view.className = "board view-enter";
-  $("#project-files").hidden = current !== "catalog";
-  const title = { catalog: "Downloads", bulletin: "Announcements", manual: "User guide", desk: "My submissions", admin: "Staff access" }[current];
-  $("#location").textContent = title;
-  document.title = `${title} — 1989 ROTO`;
-  for (const a of document.querySelectorAll("[data-nav]")) {
-    if (a.dataset.nav === current) a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
+  const current = route(), key = ++epoch;
+  // Existing #catalog/#desk bookmarks arrive at real, refreshable Pages directories.
+  if (entry === "home" && ["catalog","manual","bulletin","desk"].includes(location.hash.slice(1))) {
+    location.replace(base + destinations[location.hash.slice(1)]); return;
   }
-  $("#account span").textContent = user ? "@" + user.handle : "Sign in";
+  for (const a of document.querySelectorAll("[data-nav]")) {
+    if (a.dataset.nav === current) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
+  }
+  $("#account span").textContent = user ? "@" + user.handle : "Account";
+  if (!view) return;
+  view.replaceChildren(); view.className = "board view-enter";
+  const title = {catalog:"Mods",manual:"Guide",bulletin:"Announcements",account:"Account",admin:"Staff access"}[current];
+  if (entry === "mods") $("#page-intro").textContent = {catalog:"Browse, filter and download .roto files.",manual:"Build a package, arrange your library and check compatibility.",bulletin:"Release notes and posts from Buffer."}[current];
+  $("#location").textContent = title; document.title = title + " — 1989";
   if (current === "catalog") catalogue(key);
   else if (current === "bulletin") bulletin(key);
   else if (current === "manual") manual();
-  else desk(current === "admin", key);
-  if (scroll)
-    $(".crumb").scrollIntoView({ block: "start" });
+  else if (current === "account") profile(key);
+  else desk(true,key);
+  if (scroll) $("#content").scrollIntoView({block:"start"});
 }
 window.addEventListener("hashchange", () => render(true));
 $(".skip").addEventListener("click", (event) => {
@@ -718,18 +643,18 @@ if (ready) {
       await module.connect(
         config,
         (session) => {
-          const old = user;
+          const old = user; authError = false;
           user = session;
           loadingAuth = false;
           if (old && !user && sheet.open) sheet.close();
-          if (["admin", "desk"].includes(route())) render();
+          if (["admin", "account"].includes(route())) render();
           else
             $("#account span").textContent = user
               ? "@" + user.handle
-              : "Sign in";
+              : "Account";
         },
-        () => {
-          authError = true;
+        (message) => {
+          toast(message); authError = !api;
           user = null;
           loadingAuth = false;
           render();

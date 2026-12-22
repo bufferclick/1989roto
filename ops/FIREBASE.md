@@ -7,7 +7,13 @@ firebase login
 firebase deploy --only database --project modsfor1989
 ```
 
-## Accounts and moderation
+## What signup needs
+
+Email/Password must be enabled on **modsfor1989**, `1989.ro.to` authorized, and the **new database rules** deployed. Basic new-user profile creation uses Auth + RTDB directly; a browser cannot set roles, edit the creation time, or save a password in a profile. New names are 4–15 characters, start with a letter and may contain digits/underscores. `buffer` remains reserved. Existing accounts outside the new length range keep their sign-in and existing profile. If a legacy profile is missing, the trusted `syncProfile` callable can restore it. Firebase enforces email uniqueness, including two simultaneous signups for the same normalized handle. A profile write failure is **not** reported as a completed signup: fix rules/config and sign in to retry. Don't create another account.
+
+In the Windows Site Care tool, use the **public web app config** (Firebase console → Project settings → Your apps → Web). Supply JSON for `--firebase-config` or select it at the console prompt. Standard public `apiKey`, `appId`, `projectId`, `authDomain` and `databaseURL` are supported; only the validated project and public fields go in the PR. A service-account file is not a web config. Never send operator credentials in chat or commit them. If Hosting's reserved public init endpoint exists for this project, the tool can read it on your computer instead. GitHub cannot activate your Firebase project.
+
+## Moderation and server-enforced registration policy
 
 1. Use a Firebase project operator account, Node 22, the Firebase CLI and a project with billing and Cloud Functions available. The RTDB URL alone is **not** deployment access. Upgrade Firebase Authentication to **Identity Platform**; the blocking functions for registration and sign-in require it. Enable only email/password. Disable anonymous, email-link and third-party sign-in for this app. Configure password policy (at least 10 characters, enforce), quotas and budget alerts.
 2. With public registration closed and before publishing a working client config, provision `buffer@users.1989.invalid` in the Auth console with a strong password controlled by Buffer. Record its **UID**. If test mode or public signup was used previously, do not promote an existing user merely because of their email. Verify ownership, reset credentials and revoke old sessions first. Handle names map to internal Auth email identifiers; the `.invalid` addresses cannot receive email or self-service resets. The operator must verify ownership out of band for account recovery.
@@ -18,7 +24,7 @@ firebase deploy --only database --project modsfor1989
 
 ## What the backend enforces
 
-- Anyone can read `catalog` and `announcements`. Clients, including staff clients, cannot write directly to the database. Unpublished drafts live under `submissions/{ownerUid}/{id}`; owners can only read their own. Role-gated review reads also require Buffer's internal email and the password sign-in provider. All private reads check the live ban list.
+- Anyone can read `catalog` and `announcements`. The only allowed client write is the first private profile at the authenticated user’s UID. It requires the matching internal email, password provider, a valid username, server timestamp, no ban, no extra fields, and the trusted claim for the reserved account. All moderation and catalogue writes remain server-only. Unpublished drafts live under `submissions/{ownerUid}/{id}`; owners can only read their own. Role-gated review reads also require Buffer's internal email and the password sign-in provider. All private reads check the live ban list.
 - Callable functions independently check Firebase identity, current account state, role if needed, rate limits, field lengths and exact URL origins. The server derives creator identity; a submitted GitHub URL supplies only the avatar. Only `https://karnlinks.pages.dev/` download URLs pass. This origin restriction does not inspect the remote download contents; review linked files and changes manually.
 - Accepting a pending revision snapshots it as `live`. A retriable database trigger publishes only the newest approved revision. Rejecting or editing a draft does not change the last approved card. Do not copy the private submission tree into a public branch.
 - Account bans disable Auth, revoke refresh tokens and immediately deny private RTDB access via rules. Optional network bans use Identity Platform's observed sign-in IP, **never a client-supplied IP/header**. Only the most recent keyed address per account is retained; the ban operation requires an observation within 30 days. Shared or changing IPs limit what this can identify. The block affects registration and sign-in, not public browsing or another user's already-issued session. Disclose this processing in your privacy notice. Limit access to `private/*`, set a retention/deletion policy and monitor quotas.
@@ -32,5 +38,6 @@ Use a separate staging Firebase project for integration checks; change project I
 npm ci --prefix functions && npm test --prefix functions
 npm ci --prefix web && npm test --prefix web
 # With the Firebase CLI and Java 21 installed. This targets a demo project, not production.
-firebase emulators:exec --only database --project demo-1989 'node web/check/rules.mjs'
+# Serve the built site locally on port 4173; use a local Chromium via CHROME_BIN.
+firebase emulators:exec --only auth,database --project demo-1989 'node web/check/rules.mjs && node web/check/account-emulators.mjs'
 ```

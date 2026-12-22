@@ -38,12 +38,29 @@ export function field(name, label, props = {}, value = "") {
   input.value = value;
   return el("label", { class: "field" }, el("span", {}, label), input);
 }
+// Changing type preserves the password and native password-manager semantics.
+export function passwordField(create) {
+  const label = field('password', 'Password', {id:'account-password', type:'password', minlength:create?10:1,
+    maxlength:256, autocomplete:create?'new-password':'current-password', spellcheck:'false', autocapitalize:'none'});
+  const input = label.querySelector('input');
+  const toggle = btn('Show password', () => {
+    const visible = input.type === 'password'; input.type = visible ? 'text' : 'password';
+    toggle.textContent = visible ? 'Hide password' : 'Show password';
+    toggle.setAttribute('aria-pressed', String(visible));
+  }, 'text-action reveal');
+  toggle.setAttribute('aria-controls', input.id); toggle.setAttribute('aria-pressed','false');
+  return el('div', {class:'secret-field'}, label, toggle);
+}
 export function pageHead(title) {
   return el("header", { class: "bar" }, el("h2", {}, title));
 }
 export const dataOf = (form) => Object.fromEntries(new FormData(form));
 export function issue(e) {
   const messages = {
+    "auth/wrong-password": "Incorrect username or password.",
+    "auth/user-not-found": "Incorrect username or password.",
+    "auth/invalid-login-credentials": "Incorrect username or password.",
+    "auth/operation-not-allowed": "Password sign-in is not enabled on this site yet.",
     "auth/invalid-credential": "Incorrect username or password.",
     "auth/user-disabled": "Account access is unavailable.",
     "auth/email-already-in-use": "That username is unavailable.",
@@ -63,7 +80,8 @@ export function issue(e) {
 }
 export function formFlow(form, run) {
   const err = el("p", { class: "error", role: "alert" });
-  form.append(err);
+  // Never fall back to a GET navigation with credentials if script execution stops.
+  form.method = 'post'; form.append(err);
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (form.dataset.busy) return;

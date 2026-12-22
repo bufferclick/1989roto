@@ -2,6 +2,8 @@
 export const categories = ["Gameplay", "Visuals", "Utilities", "Other"];
 export const validHandle = (v) =>
   typeof v === "string" && /^[a-z][a-z0-9_]{2,23}$/.test(v);
+// Older accounts/listings used 3–24. Only new registrations use the new policy.
+export const signupHandle = (v) => typeof v === "string" && /^[a-z][a-z0-9_]{3,14}$/.test(v);
 export const validGitHub = (v) =>
   typeof v === "string" && /^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(v);
 export function allowedDownload(s) {
