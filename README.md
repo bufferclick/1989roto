@@ -1,15 +1,15 @@
 # 1989 ROTO
 
-[Downloads](https://1989.ro.to/) · [Mods](https://1989.ro.to/mods/) · [Account](https://1989.ro.to/account/)
+[Downloads](https://1989.ro.to/) · [Mods](https://1989.ro.to/mods/?edition=26.10) · [Account](https://1989.ro.to/account/)
 
-The Android manager arranges `.roto` data files. **Stock Granny: Legacy Mobile 1.3.3 does not display the example subtitle.** See the [recorded stock test](https://github.com/bufferclick/1989/tree/arena/8537d727-captest/1989/checks). The Windows download on the site is the mod **compiler**, not a desktop mod manager.
+1989 for Android arranges `.roto` data files and signs a separate game that applies them. **Stock Granny: Legacy Mobile 1.3.3 does not display the example subtitle.** See the [recorded stock test](https://github.com/bufferclick/1989/tree/arena/8537d727-captest/1989/checks). The Windows download on the site is the mod **compiler**, not a desktop mod manager.
 
 ## What belongs here
 
 | Location | Purpose |
 | --- | --- |
 | `index.html`, `mods/`, `account/`, `admin/`, `assets/`, `art/` | Built pages and browser assets; root stays the downloads page |
-| `downloads/`, `updates/` | One versioned manager, one Windows compiler, featured mod and matching feed |
+| `downloads/`, `updates/` | Retained historical downloads/feed. Current immutable releases are linked from `web/src/downloads.js`. |
 | `web/` | Site source, locked dependencies, browser and account checks |
 | `functions/`, `database.rules.json`, `firebase.json`, `ops/` | Firebase backend, access policy and operator documentation |
 | `compiler/`, `tools/`, `examples/`, `mods-src/` | Compiler and author sources; not website downloads |
@@ -25,3 +25,7 @@ Click **Continue with GitHub**. The first sign-in creates a Firebase Authenticat
 ## Build and verify
 
 With Node 22, run `npm ci --prefix web`, `node web/build.mjs --release`, then `npm test --prefix web` and `npm test --prefix functions`. The builder verifies the released APK in `downloads/` against `updates/latest.json`; don't re-sign it. `node web/serve.mjs` serves only `web/dist/`. See `web/check/` for browser and Firebase emulator checks. `python ops/pack.py SOMEDIR` creates a runtime-only archive, not a publisher kit. No operator executable is hosted on the public downloads page.
+
+## Signed-game mods and the project editor
+
+Use [1989 for Android](https://github.com/bufferclick/1989/blob/arena/8537d727-captest/1989/mod-studio/README.md). The [offline Electron editor](https://github.com/bufferclick/1989/tree/roto-compiler-26.10/1989roto/desktop) builds project folders into `.roto` files. [AI author guide](https://github.com/bufferclick/1989/releases/download/roto-compiler-26.10/AI-Guide.txt) · [Fast Intro source](https://github.com/bufferclick/1989/tree/roto-compiler-26.10/1989roto/mods-src/fast-intro) · [low-gravity example](https://github.com/bufferclick/1989/tree/roto-compiler-26.10/1989roto/mods-src/low-gravity). An author can combine only the supported data slots; a valid ZIP is not an arbitrary game plugin. Project title, Android launcher name, game package ID and ROTO mod ID are separate. [Windows build and test workflow](https://github.com/bufferclick/1989/actions/runs/51413498407).
