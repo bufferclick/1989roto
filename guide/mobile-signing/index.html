@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-base="../../" data-route="guide" data-edition="2120201c78c90583"><head>
+<html lang="en" data-base="../../" data-route="guide" data-edition="aec7260f004448ef"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111111"><meta name="referrer" content="no-referrer">
 <style>#entry-screen{display:none}html[data-preparing] body>:not(#entry-screen),html[data-session-pending] #account span{visibility:hidden}html[data-preparing] #entry-screen{display:grid}</style>
 <script>
@@ -7,21 +7,21 @@
 // cached module) the static site stays usable; never gate on a network success.
 document.documentElement.dataset.sessionPending='';
 setTimeout(()=>delete document.documentElement.dataset.sessionPending,12000);
-try { if(sessionStorage.getItem('1989.ready')!=='2120201c78c90583') {
+try { if(sessionStorage.getItem('1989.ready')!=='aec7260f004448ef') {
   document.documentElement.dataset.preparing='';
   setTimeout(()=>{
     if (!document.documentElement.hasAttribute('data-preparing')) return;
     delete document.documentElement.dataset.preparing;
     // If the module never loaded, the static pages still work. Don't make the
     // reader wait through this same timeout again on the next link in this tab.
-    try { sessionStorage.setItem('1989.ready','2120201c78c90583'); } catch {}
+    try { sessionStorage.setItem('1989.ready','aec7260f004448ef'); } catch {}
   },12000);
 } } catch { /* storage optional */ }
 </script>
 <link rel="prefetch" href="/mods/"><link rel="prefetch" href="/announcements/"><link rel="prefetch" href="/guide/">
 <link rel="canonical" href="https://1989.ro.to/guide/mobile-signing/"><title>Set up the player update key from mobile — 1989</title><link rel="icon" href="../../art/sigil.svg"><link rel="stylesheet" href="../../archive.css?v=fdbb5750e8f19aa3">
-<script type="application/json" id="site-routes">["/","/downloads/","/downloads/android/","/downloads/compiler/","/downloads/windows/","/guide/","/guide/install/","/guide/authoring/","/guide/format/","/guide/testing/","/guide/publishing/","/guide/mobile-signing/","/guide/ai/","/mods/","/mods/fast-intro/","/mods/performance-stats/","/mods/pocket-menu/","/mods/double-saturation/","/creators/bufferclick/","/announcements/","/account/","/account/submissions/","/submit/","/moderation/","/moderation/submissions/","/admin/","/admin/announcements/new/","/read/"]</script>
-<script defer src="../../public-config.js"></script><script type="module" src="../../app.js?v=2120201c78c90583"></script></head>
+<script type="application/json" id="site-routes">["/","/downloads/","/downloads/android/","/downloads/compiler/","/downloads/windows/","/guide/","/guide/install/","/guide/authoring/","/guide/format/","/guide/testing/","/guide/publishing/","/guide/mobile-signing/","/guide/ai/","/mods/","/mods/fast-intro/","/mods/performance-stats/","/mods/no-start-credits/","/mods/granny-spawn-selector/","/mods/pocket-menu/","/mods/double-saturation/","/creators/bufferclick/","/announcements/","/account/","/account/submissions/","/submit/","/moderation/","/moderation/submissions/","/admin/","/admin/announcements/new/","/read/"]</script>
+<script defer src="../../public-config.js"></script><script type="module" src="../../app.js?v=aec7260f004448ef"></script></head>
 <body><div id="entry-screen" role="status" aria-label="Preparing 1989"><img alt="1989" src="/art/1989-transparent.svg" width="98" height="65"></div><button class="skip" type="button">Skip to content</button>
 <header class="toolbar"><div class="wrap head-inner">
 <a class="brand" href="/" aria-label="1989 home"><img src="/art/1989-transparent.svg" width="65" height="43" alt="1989"></a>
@@ -47,6 +47,6 @@ printf '%s  %s\n' afa302e088e9f7620d26ae921610db82264ad00c5d01c54eeaa88fa31e690a
 python3 "$helper" "$backup/player.p12"
 )</code></pre><p>Enter the backup password at the hidden prompt. The helper refuses to overwrite a key or replace an existing Actions secret. Keep a second encrypted backup outside Termux and keep the password separately. Uninstalling Termux deletes its private home.</p>
 <h2>Google Cloud Shell</h2><p>Technically yes: the same Linux helper runs in an interactive personal Cloud Shell with Python 3, GitHub CLI and JDK 17 (<code>command -v python3 gh keytool</code>). Install missing tools first and sign in to GitHub, not just Google. Prefer Termux for a production key: Cloud Shell’s home is persistent cloud storage, and the VM is temporary. Never use a shared project shell, paste a keystore into a terminal command, or rely on the shell as your only backup.</p><p>“Configured” means the repository accepted <code>ANDROID_PLAYER_SIGNING</code>. A later tested, owner-signed stable APK is still needed; this cannot turn an older preview into an in-place update. Never send the password, secret or .p12 in chat.</p><p><a href="/guide/">Read the complete manual</a></p></article></main>
-<footer><div class="wrap footer-inner"><span><b>1989</b> &nbsp; by Buffer</span><span>Unofficial Granny: Legacy tools</span><a href="/announcements/">Announcements</a></div><p class="wrap site-revision">PR #14</p></footer>
+<footer><div class="wrap footer-inner"><span><b>1989</b> &nbsp; by Buffer</span><span>Unofficial Granny: Legacy tools</span><a href="/announcements/">Announcements</a></div><p class="wrap site-revision">PR #15</p></footer>
 <dialog id="sheet" aria-labelledby="dialog-title"><form method="dialog" class="dialog-head"><strong>1989</strong><button class="x" aria-label="Close dialog" value="close">×</button></form><div id="dialog-body"></div></dialog>
 <div id="toast" role="status" class="toast"></div></body></html>

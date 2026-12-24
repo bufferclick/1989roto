@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-base="../" data-route="guide" data-edition="2120201c78c90583"><head>
+<html lang="en" data-base="../" data-route="guide" data-edition="aec7260f004448ef"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111111"><meta name="referrer" content="no-referrer">
 <style>#entry-screen{display:none}html[data-preparing] body>:not(#entry-screen),html[data-session-pending] #account span{visibility:hidden}html[data-preparing] #entry-screen{display:grid}</style>
 <script>
@@ -7,21 +7,21 @@
 // cached module) the static site stays usable; never gate on a network success.
 document.documentElement.dataset.sessionPending='';
 setTimeout(()=>delete document.documentElement.dataset.sessionPending,12000);
-try { if(sessionStorage.getItem('1989.ready')!=='2120201c78c90583') {
+try { if(sessionStorage.getItem('1989.ready')!=='aec7260f004448ef') {
   document.documentElement.dataset.preparing='';
   setTimeout(()=>{
     if (!document.documentElement.hasAttribute('data-preparing')) return;
     delete document.documentElement.dataset.preparing;
     // If the module never loaded, the static pages still work. Don't make the
     // reader wait through this same timeout again on the next link in this tab.
-    try { sessionStorage.setItem('1989.ready','2120201c78c90583'); } catch {}
+    try { sessionStorage.setItem('1989.ready','aec7260f004448ef'); } catch {}
   },12000);
 } } catch { /* storage optional */ }
 </script>
 <link rel="prefetch" href="/mods/"><link rel="prefetch" href="/announcements/"><link rel="prefetch" href="/guide/">
 <link rel="canonical" href="https://1989.ro.to/guide/"><title>User guide — 1989</title><link rel="icon" href="../art/sigil.svg"><link rel="stylesheet" href="../archive.css?v=fdbb5750e8f19aa3">
-<script type="application/json" id="site-routes">["/","/downloads/","/downloads/android/","/downloads/compiler/","/downloads/windows/","/guide/","/guide/install/","/guide/authoring/","/guide/format/","/guide/testing/","/guide/publishing/","/guide/mobile-signing/","/guide/ai/","/mods/","/mods/fast-intro/","/mods/performance-stats/","/mods/pocket-menu/","/mods/double-saturation/","/creators/bufferclick/","/announcements/","/account/","/account/submissions/","/submit/","/moderation/","/moderation/submissions/","/admin/","/admin/announcements/new/","/read/"]</script>
-<script defer src="../public-config.js"></script><script type="module" src="../app.js?v=2120201c78c90583"></script></head>
+<script type="application/json" id="site-routes">["/","/downloads/","/downloads/android/","/downloads/compiler/","/downloads/windows/","/guide/","/guide/install/","/guide/authoring/","/guide/format/","/guide/testing/","/guide/publishing/","/guide/mobile-signing/","/guide/ai/","/mods/","/mods/fast-intro/","/mods/performance-stats/","/mods/no-start-credits/","/mods/granny-spawn-selector/","/mods/pocket-menu/","/mods/double-saturation/","/creators/bufferclick/","/announcements/","/account/","/account/submissions/","/submit/","/moderation/","/moderation/submissions/","/admin/","/admin/announcements/new/","/read/"]</script>
+<script defer src="../public-config.js"></script><script type="module" src="../app.js?v=aec7260f004448ef"></script></head>
 <body><div id="entry-screen" role="status" aria-label="Preparing 1989"><img alt="1989" src="/art/1989-transparent.svg" width="98" height="65"></div><button class="skip" type="button">Skip to content</button>
 <header class="toolbar"><div class="wrap head-inner">
 <a class="brand" href="/" aria-label="1989 home"><img src="/art/1989-transparent.svg" width="65" height="43" alt="1989"></a>
@@ -53,7 +53,8 @@ try { if(sessionStorage.getItem('1989.ready')!=='2120201c78c90583') {
 python3 1989roto/tools/compiler.py "$HOME/Soft-Fall" "$HOME/Soft-Fall-1.0.roto"
 python3 -m zipfile -l "$HOME/Soft-Fall-1.0.roto"</code></pre><p>The packer writes sizes and hashes; do not hand-edit a compiled archive. It does not prove your slot works in the game. Next: <a href="/guide/testing/">verify on the phone</a>.</p></section><section class="manual-chapter" data-chapter="format"><h2>Supported slots and package format</h2><p>Each source path below is exact. Each text/JSON payload fits 1,024 UTF-8 bytes. Don’t add code, game assets, arbitrary callbacks or APKs. Use one path or combine compatible ones.</p>
 <dl><dt>overlay/player/intro.json</dt><dd><code>{"scale":20}</code> — the loaded intro and restart only. Restores the base clock at controls. Requires 26.11+; 26.12 also budgets fixed physics steps.</dd>
-<dt>overlay/hud/performance.json</dt><dd><code>{"enabled":true}</code> — FPS and frame time of images delivered by the game, not ping or touch delay. Requires 26.12+. In 26.13 the meter is bottom left, with whole FPS and decimal milliseconds. No script, destination or class name may be supplied.</dd>
+<dt>overlay/hud/performance.json</dt><dd><code>{"enabled":true}</code> — FPS and frame time of images delivered by the game, not ping or touch delay. Requires 26.12+. Starting with 26.14 the bottom-left meter is 10sp with 50% opacity, including its background. Update the player and mod, then sign and install the game again. No script, destination or class name may be supplied.</dd>
+<dt>overlay/start/credits.json</dt><dd><code>{"skip":true}</code> — player 26.14+. Omit the DVloper and OmGi startup presentations; keep the Unity splash. No timing or scene name may be supplied.</dd>
 <dt>overlay/visuals/saturation.json</dt><dd><code>{"multiplier":2}</code> doubles saturation of the rendered game. Range 0 (greyscale) to 3; 1 is neutral. Player 26.13+.</dd>
 <dt>overlay/ui/menu.json</dt><dd>Player 26.13+: a draggable handle and 1–6 author-labelled buttons. A tap invokes a checked game action. Compose <code>addGold</code> (integer 1–1000), <code>setSaturation</code> (0–3) and <code>toggleStats</code> (no value).</dd>
 <dt>overlay/game/clock.json</dt><dd><code>{"scale":2}</code> — initial game clock, one of 0.5, 1, 2, 4. Not a frame-rate cap.</dd>
@@ -67,7 +68,7 @@ python3 -m zipfile -l "$HOME/Soft-Fall-1.0.roto"</code></pre><p>The packer write
 <li>On Home, tap a library row to enable, disable, remove or move it. The first enabled mod wins <em>per setting</em>. Two mods can contribute different settings. Tap Mod details to see what won.</li>
 <li>Open <b>Advanced settings → Edit</b> to inspect or change the effective game icon and name. The catalogue icon is separate: it identifies the mod on this website.</li>
 <li>Tap <b>Sign Granny</b>. If Android asks, allow this app to install, then approve <b>Install</b> or <b>Update</b>. The player opens the signed game. If you cancel, tap Install game to retry. Do not uninstall your game or hunt for a game APK in Files.</li></ol>
-<h3>Keep your FOV and saves</h3><p>Use the same player installation to update the same signed game. Android preserves its data directory on an in-place update; a different signing key cannot take ownership of it. <b>Global settings</b> is on by default before signing in 26.13. It updates one game sandbox, so changes made while playing (visuals, gold, local purchases and achievements) stay in that game. Only control positions reset at the next sign. Turn it off for a fresh, isolated game; turning it back on returns to your shared game. This is local persistence, not cloud sync. Do not clear app data. A separate preview, the original game and an explicitly separate copy do not share private saves. Keep the older installation if you need those settings. In the <a href="https://github.com/bufferclick/1989/tree/1989-player-v26.12/1989/checks/results/mod-studio/v26.12">Android 14 before/after captures</a>, the signed game still displayed Field of view 85f and FPS Limit 60 after Update.</p></section><section class="manual-chapter" data-chapter="testing"><h2>Test, troubleshoot and release</h2><h3>Make a comparison you can repeat</h3>
+<h3>Update the player, then the game</h3><p>Open the existing 1989 app. Accept its verified player update and Android’s Update prompt; keep the installation and its key. The light-blue UPDATE AVAILABLE label in a library row is informational. Use the update button above the rows, then sign and install the game again. A checked library is not an updated game.</p><h3>Keep your FOV and saves</h3><p>Use the same player installation to update the same signed game. Android preserves its data directory on an in-place update; a different signing key cannot take ownership of it. <b>Global settings</b> is on by default before signing in 26.13. It updates one game sandbox, so changes made while playing (visuals, gold, local purchases and achievements) stay in that game. Only control positions reset at the next sign. Turn it off for a fresh, isolated game; turning it back on returns to your shared game. In 26.14, More options → Global settings file can export or import the supported offline preferences as readable <code>global.settings</code>. This is not a full backup or cloud sync. Do not clear app data. A separate preview, the original game and an explicitly separate copy do not share private saves. Keep the older installation if you need those settings. In the <a href="https://github.com/bufferclick/1989/tree/1989-player-v26.12/1989/checks/results/mod-studio/v26.12">Android 14 before/after captures</a>, the signed game still displayed Field of view 85f and FPS Limit 60 after Update.</p></section><section class="manual-chapter" data-chapter="testing"><h2>Test, troubleshoot and release</h2><h3>Make a comparison you can repeat</h3>
 <ol><li>Back up what the game itself lets you back up. Do not clear data or uninstall an existing app. Record the game version, player edition, enabled stack, order and starting location.</li>
 <li>Sign once with the mod off. Record the exact baseline event. For gravity, drop the same physics-driven object from the same location. Don’t use the speed of a menu animation as evidence.</li>
 <li>Enable just your mod, sign again and approve <b>Update</b> for the same game. Repeat the action. Test both an ordinary start and a restart if the feature depends on a lifecycle event.</li>
@@ -99,11 +100,11 @@ printf '%s  %s\n' afa302e088e9f7620d26ae921610db82264ad00c5d01c54eeaa88fa31e690a
 python3 "$helper" "$backup/player.p12"
 )</code></pre><p>Enter the backup password at the hidden prompt. The helper refuses to overwrite a key or replace an existing Actions secret. Keep a second encrypted backup outside Termux and keep the password separately. Uninstalling Termux deletes its private home.</p>
 <h3>Google Cloud Shell</h3><p>Technically yes: the same Linux helper runs in an interactive personal Cloud Shell with Python 3, GitHub CLI and JDK 17 (<code>command -v python3 gh keytool</code>). Install missing tools first and sign in to GitHub, not just Google. Prefer Termux for a production key: Cloud Shell’s home is persistent cloud storage, and the VM is temporary. Never use a shared project shell, paste a keystore into a terminal command, or rely on the shell as your only backup.</p><p>“Configured” means the repository accepted <code>ANDROID_PLAYER_SIGNING</code>. A later tested, owner-signed stable APK is still needed; this cannot turn an older preview into an in-place update. Never send the password, secret or .p12 in chat.</p></section><section class="manual-chapter" data-chapter="ai"><h2>AI mod author guide</h2><p>Start with the current guide, not a copied 26.10 prompt. Give the assistant both public repositories: <a href="https://github.com/bufferclick/1989">https://github.com/bufferclick/1989</a> (the player, recipes and tests) and <a href="https://github.com/bufferclick/1989roto">https://github.com/bufferclick/1989roto</a> (the public site). Here is a prompt to copy along with the guide:</p>
-<pre><code>I want to make this mod: [effect]. I have player edition [version] on Android. Read https://github.com/bufferclick/1989 for the implemented slots and device tests, and https://github.com/bufferclick/1989roto for the public catalogue and author guides. Check my installed release, not just the development branch. First tell me if the effect is supported. If it is, build the source folder and .roto, show how to install it, and give an off/on/off in-game test. Say which checks actually ran. If it isn't supported, name the missing game-side capability; don't invent a slot or give me a fake download.</code></pre><h2>Complete AI author guide · 26.13</h2>
-<p>Yes: give this guide to an AI and describe a mod. Ask for the editable project and compiled .roto for your installed edition. For example: “Make a draggable Practice menu with a +100 gold button for 1989 26.13.” A guide can author supported actions; it cannot add a new game interface by itself.</p>
+<pre><code>I want to make this mod: [effect]. I have player edition [version] on Android. Read https://github.com/bufferclick/1989 for the implemented slots and device tests, and https://github.com/bufferclick/1989roto for the public catalogue and author guides. Check my installed release, not just the development branch. First tell me if the effect is supported. If it is, build the source folder and .roto, show how to install it, and give an off/on/off in-game test. Say which checks actually ran. If it isn't supported, name the missing game-side capability; don't invent a slot or give me a fake download.</code></pre><h2>Complete AI author guide · 26.14</h2>
+<p>Yes: give this guide to an AI and describe a mod. Ask for the editable project and compiled .roto for your installed edition. For example: “Make a draggable Practice menu with a +100 gold button for 1989 26.14.” A guide can author supported actions; it cannot add a new game interface by itself.</p>
 <p>Read or copy the full text shipped with the compiler. The plain-text file is also available for offline use.</p>
-<div class="manual-actions"><button type="button" class="button primary" data-copy-ai hidden aria-controls="complete-ai-text">Copy entire AI guide</button><a class="button ghost" href="/guide/ai/author-prompt.txt">Plain text</a> <a class="button ghost" href="https://github.com/bufferclick/1989/releases/download/roto-compiler-26.13/AI-Guide.txt">Download released guide</a></div>
-<p role="status" class="copy-status" data-copy-status></p><pre class="full-ai" aria-label="Complete AI author guide"><code id="complete-ai-text">1989 / AI mod author guide                                      Edition 26.13
+<div class="manual-actions"><button type="button" class="button primary" data-copy-ai hidden aria-controls="complete-ai-text">Copy entire AI guide</button><a class="button ghost" href="/guide/ai/author-prompt.txt">Plain text</a> <a class="button ghost" href="https://github.com/bufferclick/1989/releases/download/roto-compiler-26.14/AI-Guide.txt">Download released guide</a></div>
+<p role="status" class="copy-status" data-copy-status></p><pre class="full-ai" aria-label="Complete AI author guide"><code id="complete-ai-text">1989 / AI mod author guide                                      Edition 26.14
 =============================================================================
 Target: Granny: Legacy Mobile 1.3.3 for Android, imported by 1989. Menus, colour grading and bundle updates require 26.13+.
 
@@ -161,7 +162,19 @@ Supported overlay paths (case-sensitive; no others in this player)
     fixed player-owned Android display adapter measures timestamps of actual
     game buffers and displays FPS and average ms per delivered frame. This is
     not ping, input latency or the configured FPS cap. In 26.13 the meter is
-    bottom left: whole FPS, decimal ms. Packs contain no code.
+    bottom left: whole FPS, decimal ms. Player 26.14 draws the entire meter at
+    50% opacity and 10sp. Install the stable player update, apply the pack
+    update in Home, then sign and confirm the game update. The installed game
+    cannot change merely because the library or website now shows v1.2.
+
+  overlay/start/credits.json    {&quot;skip&quot;:true}
+    Player 26.14+. Only the JSON boolean true. Skip the DVloper and OmGi
+    presentations on cold game start; preserve the Unity splash and title.
+    It does not speed up the bed intro. Source: mods-src/no-start-credits.
+
+  Spawn-room selector: NOT a released slot in this edition. Item Preset is a
+    stock Options slider, not an extension API for enemy placement. Do not
+    invent a callbacks field or distribute an empty .roto as a spawn mod.
 
   overlay/visuals/saturation.json  {&quot;multiplier&quot;:2}
     Player 26.13+. Number 0–3; 1 is neutral, 2 is +100% saturation. This is
@@ -284,6 +297,9 @@ Use the current phone app
    Browse Community Mods opens the live catalogue. Tap a mod to reorder it
    with Move up / Move down, turn it off, or remove it. The first enabled mod
    wins per slot. Sign Granny counts contributing mods, not all imported rows.
+   UPDATE AVAILABLE belongs only to a matched installed row. It is not a
+   button. Apply the aggregate update above the rows; order and switches stay.
+   Sign again and confirm Android's game update to see the changed result.
 2. Home → Advanced settings shows the resulting game name and icon. Tap Edit
    to use the mod choice, original branding or your own name/image. Personal
    choices take precedence. ⋯ has appearance, updates, game file and links.
@@ -313,9 +329,12 @@ Settings and progress written while playing stay in its normal Android data
 directory, including local gold, purchases and achievements. Only button
 coordinates reset on the next signed build. Turn it off before signing for
 a fresh isolated copy. Turning it back on returns to the shared game.
+26.14 also exports/imports a readable file named global.settings from the
+player’s More options menu for a game signed with Global settings on. It
+includes supported local preferences, not all progress, accounts or keys.
 For submission supply a square mod icon, verified GitHub author and an honest
 Yes/No generative AI disclosure. Public mod pages use paths, not fragments.
 </code></pre></section></article></main>
-<footer><div class="wrap footer-inner"><span><b>1989</b> &nbsp; by Buffer</span><span>Unofficial Granny: Legacy tools</span><a href="/announcements/">Announcements</a></div><p class="wrap site-revision">PR #14</p></footer>
+<footer><div class="wrap footer-inner"><span><b>1989</b> &nbsp; by Buffer</span><span>Unofficial Granny: Legacy tools</span><a href="/announcements/">Announcements</a></div><p class="wrap site-revision">PR #15</p></footer>
 <dialog id="sheet" aria-labelledby="dialog-title"><form method="dialog" class="dialog-head"><strong>1989</strong><button class="x" aria-label="Close dialog" value="close">×</button></form><div id="dialog-body"></div></dialog>
 <div id="toast" role="status" class="toast"></div></body></html>
