@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-base="../../" data-route="guide"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111111"><meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://1989.ro.to/guide/authoring/"><title>Make your first mod by hand — 1989</title><link rel="icon" href="../../art/sigil.svg"><link rel="stylesheet" href="../../archive.css?v=ba311f5f157cf13e">
+<script defer src="../../public-config.js"></script><script type="module" src="../../app.js?v=1c5e4e9ce6364a4c"></script></head>
+<body><button class="skip" type="button">Skip to content</button>
+<header class="toolbar"><div class="wrap head-inner">
+<a class="brand" href="../../" aria-label="1989 home"><img src="../../art/1989-transparent.svg" width="65" height="43" alt="1989"></a>
+<nav aria-label="Main navigation"><a href="/downloads/" data-nav="home">Downloads</a><a href="../../mods/" data-nav="catalog">Mods</a><a href="/guide/" data-nav="manual">Guide</a></nav>
+<a id="account" href="../../account/" data-nav="account"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2.5a7.5 6 0 0 1 15 0V21"/></svg><span>Account</span></a></div></header>
+<section class="hero smallhero"><div class="wrap hero-inner"><div><p class="eyeline">Buffer Software &nbsp; / &nbsp; 1989</p><h1 id="location">Make your first mod by hand</h1><p id="page-intro">1989 field manual</p></div></div></section>
+<main id="content" tabindex="-1" class="wrap"><article class="paper manual"><p><b>Goal:</b> make a gravity mod, compile it, sign a game with it, and test the result. No AI, account or programming language is required. You need an ordinary text editor, the Windows x64 ROTO Compiler, the Android player, and the supported game. You do not need the game APK in your project folder.</p>
+<h2>1. Decide what should change</h2><p>A mod asks the player to apply a known recipe. For this example, halve vertical gravity for physics bodies. That does not imply the scripted player can fly. Read the <a href="/guide/format/">slot reference</a> before designing a feature. An invented path or DLL cannot add a capability.</p>
+<h2>2. Make a clean folder</h2><p>Turn on file extensions in Explorer. Save files as plain UTF-8, not rich text and not <code>gravity.json.txt</code>. Paths and names are case-sensitive.</p>
+<pre><code>Soft-Fall/
+  roto.json
+  overlay/
+    world/
+      gravity.json</code></pre><h2>3. Write the identity</h2><p>Put the following in <code>Soft-Fall/roto.json</code>. Replace the example mod ID and creator with your own. Keep the ID for future releases; increment the version instead. Your mod title is not the signed game’s Android name.</p>
+<pre><code>{
+  "id": "example.soft-fall",
+  "title": "Soft Fall",
+  "creator": "your-github-login",
+  "version": "1.0",
+  "target": "granny-legacy-android"
+}</code></pre><h2>4. Add one effect</h2><p>Put the next line in <code>overlay/world/gravity.json</code>. Use a number, not the string <code>"0.5"</code>. Omit all unused settings; do not add blank files.</p>
+<pre><code>{"multiplier":0.5}</code></pre><h2>5. Build the actual file</h2>
+<ol><li><a href="/downloads/compiler/">Open the Windows Electron compiler</a>. Choose <b>Soft-Fall</b>, not its overlay subfolder. Verify the mod ID, creator, title and version.</li>
+<li>Leave game name and icon empty for this physics-only mod. This lets an unrelated branding mod win its own slots. A mod’s square website icon is supplied separately at submission.</li>
+<li><b>Save project</b> outside the source, e.g. beside Soft-Fall as <code>Soft-Fall.1989project</code>. This is editable project metadata, not the downloadable mod.</li>
+<li><b>Build .roto</b> outside the source, e.g. <code>Soft-Fall-1.0.roto</code>. Use a new filename rather than overwriting a previous release. Share the .roto, not a ZIP containing the project folder.</li></ol>
+<h2>On a phone or Linux instead</h2><p>In Termux install Python, Git and GitHub CLI if needed. Use the <a href="https://github.com/bufferclick/1989/blob/16c9217/1989roto/tools/compiler.py">standard-library Python packer</a> (Python 3.9+). From the root of the primary repository checkout:</p>
+<pre><code>python3 1989roto/tools/compiler.py "$HOME/Soft-Fall" "$HOME/Soft-Fall-1.0.roto"
+python3 -m zipfile -l "$HOME/Soft-Fall-1.0.roto"</code></pre><p>The packer writes sizes and hashes; do not hand-edit a compiled archive. It does not prove your slot works in the game. Next: <a href="/guide/testing/">verify on the phone</a>.</p><a class="button primary" href="/guide/authoring/offline-guide.txt">Save the complete manual (.txt)</a><p><a href="/guide/">All chapters</a></p></article></main>
+<footer><div class="wrap footer-inner"><span><b>1989</b> &nbsp; by Buffer</span><span>Unofficial Granny: Legacy tools</span><a href="/announcements/">Announcements</a></div><p class="wrap site-revision">PR #9</p></footer>
+<dialog id="sheet"><form method="dialog" class="dialog-head"><strong>1989</strong><button class="x" aria-label="Close dialog" value="close">×</button></form><div id="dialog-body"></div></dialog>
+<div id="toast" role="status" class="toast"></div></body></html>
