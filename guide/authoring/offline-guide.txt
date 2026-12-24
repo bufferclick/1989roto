@@ -1,5 +1,5 @@
 1989 · Make a mod without AI
-Public player: 26.13. 
+Public player: 26.14. 
 
 Make your first mod by hand
 ===========================
@@ -62,7 +62,10 @@ overlay/player/intro.json
 {"scale":20} — the loaded intro and restart only. Restores the base clock at controls. Requires 26.11+; 26.12 also budgets fixed physics steps.
 
 overlay/hud/performance.json
-{"enabled":true} — FPS and frame time of images delivered by the game, not ping or touch delay. Requires 26.12+. In 26.13 the meter is bottom left, with whole FPS and decimal milliseconds. No script, destination or class name may be supplied.
+{"enabled":true} — FPS and frame time of images delivered by the game, not ping or touch delay. Requires 26.12+. Starting with 26.14 the bottom-left meter is 10sp with 50% opacity, including its background. Update the player and mod, then sign and install the game again. No script, destination or class name may be supplied.
+
+overlay/start/credits.json
+{"skip":true} — player 26.14+. Omit the DVloper and OmGi startup presentations; keep the Unity splash. No timing or scene name may be supplied.
 
 overlay/visuals/saturation.json
 {"multiplier":2} doubles saturation of the rendered game. Range 0 (greyscale) to 3; 1 is neutral. Player 26.13+.
@@ -114,8 +117,11 @@ Install Granny: Legacy Mobile 1.3.3 separately. 1989 is a player for mods, not a
 
 • Tap Sign Granny. If Android asks, allow this app to install, then approve Install or Update. The player opens the signed game. If you cancel, tap Install game to retry. Do not uninstall your game or hunt for a game APK in Files.
 
+Update the player, then the game
+Open the existing 1989 app. Accept its verified player update and Android’s Update prompt; keep the installation and its key. The light-blue UPDATE AVAILABLE label in a library row is informational. Use the update button above the rows, then sign and install the game again. A checked library is not an updated game.
+
 Keep your FOV and saves
-Use the same player installation to update the same signed game. Android preserves its data directory on an in-place update; a different signing key cannot take ownership of it. Global settings is on by default before signing in 26.13. It updates one game sandbox, so changes made while playing (visuals, gold, local purchases and achievements) stay in that game. Only control positions reset at the next sign. Turn it off for a fresh, isolated game; turning it back on returns to your shared game. This is local persistence, not cloud sync. Do not clear app data. A separate preview, the original game and an explicitly separate copy do not share private saves. Keep the older installation if you need those settings. In the Android 14 before/after captures (https://github.com/bufferclick/1989/tree/1989-player-v26.12/1989/checks/results/mod-studio/v26.12), the signed game still displayed Field of view 85f and FPS Limit 60 after Update.
+Use the same player installation to update the same signed game. Android preserves its data directory on an in-place update; a different signing key cannot take ownership of it. Global settings is on by default before signing in 26.13. It updates one game sandbox, so changes made while playing (visuals, gold, local purchases and achievements) stay in that game. Only control positions reset at the next sign. Turn it off for a fresh, isolated game; turning it back on returns to your shared game. In 26.14, More options → Global settings file can export or import the supported offline preferences as readable global.settings. This is not a full backup or cloud sync. Do not clear app data. A separate preview, the original game and an explicitly separate copy do not share private saves. Keep the older installation if you need those settings. In the Android 14 before/after captures (https://github.com/bufferclick/1989/tree/1989-player-v26.12/1989/checks/results/mod-studio/v26.12), the signed game still displayed Field of view 85f and FPS Limit 60 after Update.
 
 
 Test, troubleshoot and release

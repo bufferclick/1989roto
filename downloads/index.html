@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-base="../" data-route="home" data-edition="2120201c78c90583"><head>
+<html lang="en" data-base="../" data-route="home" data-edition="aec7260f004448ef"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111111"><meta name="referrer" content="no-referrer">
 <style>#entry-screen{display:none}html[data-preparing] body>:not(#entry-screen),html[data-session-pending] #account span{visibility:hidden}html[data-preparing] #entry-screen{display:grid}</style>
 <script>
@@ -7,21 +7,21 @@
 // cached module) the static site stays usable; never gate on a network success.
 document.documentElement.dataset.sessionPending='';
 setTimeout(()=>delete document.documentElement.dataset.sessionPending,12000);
-try { if(sessionStorage.getItem('1989.ready')!=='2120201c78c90583') {
+try { if(sessionStorage.getItem('1989.ready')!=='aec7260f004448ef') {
   document.documentElement.dataset.preparing='';
   setTimeout(()=>{
     if (!document.documentElement.hasAttribute('data-preparing')) return;
     delete document.documentElement.dataset.preparing;
     // If the module never loaded, the static pages still work. Don't make the
     // reader wait through this same timeout again on the next link in this tab.
-    try { sessionStorage.setItem('1989.ready','2120201c78c90583'); } catch {}
+    try { sessionStorage.setItem('1989.ready','aec7260f004448ef'); } catch {}
   },12000);
 } } catch { /* storage optional */ }
 </script>
 <link rel="prefetch" href="/mods/"><link rel="prefetch" href="/announcements/"><link rel="prefetch" href="/guide/">
 <link rel="canonical" href="https://1989.ro.to/downloads/"><title>Downloads — 1989</title><link rel="icon" href="../art/sigil.svg"><link rel="stylesheet" href="../archive.css?v=fdbb5750e8f19aa3">
-<script type="application/json" id="site-routes">["/","/downloads/","/downloads/android/","/downloads/compiler/","/downloads/windows/","/guide/","/guide/install/","/guide/authoring/","/guide/format/","/guide/testing/","/guide/publishing/","/guide/mobile-signing/","/guide/ai/","/mods/","/mods/fast-intro/","/mods/performance-stats/","/mods/pocket-menu/","/mods/double-saturation/","/creators/bufferclick/","/announcements/","/account/","/account/submissions/","/submit/","/moderation/","/moderation/submissions/","/admin/","/admin/announcements/new/","/read/"]</script>
-<script defer src="../public-config.js"></script><script type="module" src="../app.js?v=2120201c78c90583"></script></head>
+<script type="application/json" id="site-routes">["/","/downloads/","/downloads/android/","/downloads/compiler/","/downloads/windows/","/guide/","/guide/install/","/guide/authoring/","/guide/format/","/guide/testing/","/guide/publishing/","/guide/mobile-signing/","/guide/ai/","/mods/","/mods/fast-intro/","/mods/performance-stats/","/mods/no-start-credits/","/mods/granny-spawn-selector/","/mods/pocket-menu/","/mods/double-saturation/","/creators/bufferclick/","/announcements/","/account/","/account/submissions/","/submit/","/moderation/","/moderation/submissions/","/admin/","/admin/announcements/new/","/read/"]</script>
+<script defer src="../public-config.js"></script><script type="module" src="../app.js?v=aec7260f004448ef"></script></head>
 <body><div id="entry-screen" role="status" aria-label="Preparing 1989"><img alt="1989" src="/art/1989-transparent.svg" width="98" height="65"></div><button class="skip" type="button">Skip to content</button>
 <header class="toolbar"><div class="wrap head-inner">
 <a class="brand" href="/" aria-label="1989 home"><img src="/art/1989-transparent.svg" width="65" height="43" alt="1989"></a>
@@ -29,7 +29,7 @@ try { if(sessionStorage.getItem('1989.ready')!=='2120201c78c90583') {
 <a id="account" href="/account/" data-nav="account"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2.5a7.5 6 0 0 1 15 0V21"/></svg><span>Account</span></a></div></header>
 <section class="hero "><div class="wrap hero-inner"><div><p class="eyeline">Buffer Software &nbsp; / &nbsp; 1989</p><h1 id="location">Downloads</h1><p id="page-intro">Players and tools by Buffer.</p></div></div></section>
 <main id="content" tabindex="-1" class="wrap"><div class="download-layout"><div class="maincol">
-<section class="paper" aria-labelledby="files-title"><header class="paper-head"><h2 id="files-title">Downloads</h2><span>Player <span data-player-edition>26.13</span></span></header>
+<section class="paper" aria-labelledby="files-title"><header class="paper-head"><h2 id="files-title">Downloads</h2><span>Player <span data-player-edition>26.14</span></span></header>
 <ol class="releases">
 <li><a class="release-card" href="/downloads/android/"><span class="product-icon platform-android" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M6 9h12a6 6 0 0 0-2.5-4.85l1.22-1.96-.8-.48-1.23 1.97a6 6 0 0 0-5.38 0L8.1 1.7l-.8.49 1.21 1.96A6 6 0 0 0 6 9zm3-2.95a.7.7 0 1 1 1.4 0 .7.7 0 0 1-1.4 0zm4.6 0a.7.7 0 1 1 1.4 0 .7.7 0 0 1-1.4 0zM6 10h12v7.3a1.4 1.4 0 0 1-1.4 1.4h-.8V21a1.25 1.25 0 0 1-2.5 0v-2.3h-2.6V21a1.25 1.25 0 0 1-2.5 0v-2.3h-.8A1.4 1.4 0 0 1 6 17.3zM2.5 11.25a1.25 1.25 0 0 1 2.5 0v5a1.25 1.25 0 0 1-2.5 0zm16.5 0a1.25 1.25 0 0 1 2.5 0v5a1.25 1.25 0 0 1-2.5 0z"/></svg></span><div><h3>1989 for Android</h3><p>Install the player, sign a separate game, and keep its settings across updates.</p></div><span aria-hidden="true">→</span></a></li>
 <li><a class="release-card" href="/downloads/windows/"><span class="product-icon platform-windows" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M2 5.2l8-1.1v7.1H2zm9.4-1.3L22 2.5v8.7H11.4zM2 12.6h8v7.1l-8-1.1zm9.4 0H22v8.9l-10.6-1.6z"/></svg></span><div><h3>1989 for Windows</h3><p>Desktop mod manager · Future release</p></div><span aria-hidden="true">→</span></a></li>
@@ -38,6 +38,6 @@ try { if(sessionStorage.getItem('1989.ready')!=='2120201c78c90583') {
 <section class="paper"><a class="release-card" href="/mods/"><div><h2>Browse mods</h2><p>Open a mod’s page for its details, author and file.</p></div><span aria-hidden="true">→</span></a></section>
 </div><aside class="quick"><h2>Getting started</h2><ol><li><b>Install the game</b><p>Get <a href="https://gamejolt.com/games/grannylegacy/1011593">Granny: Legacy Mobile</a> separately. The manager doesn’t include it.</p></li><li><b>Choose your mods</b><p>Download a file from Mods. In 1989, tap Add mod → Choose .roto files.</p></li><li><b>Sign and install</b><p>Preview the game icon and name on Home. Tap Sign Granny, confirm Android’s install prompt, and the signed game opens. Your original stays separate.</p></li></ol><a href="/guide/">Read the user guide →</a></aside></div>
 </main>
-<footer><div class="wrap footer-inner"><span><b>1989</b> &nbsp; by Buffer</span><span>Unofficial Granny: Legacy tools</span><a href="/announcements/">Announcements</a></div><p class="wrap site-revision">PR #14</p></footer>
+<footer><div class="wrap footer-inner"><span><b>1989</b> &nbsp; by Buffer</span><span>Unofficial Granny: Legacy tools</span><a href="/announcements/">Announcements</a></div><p class="wrap site-revision">PR #15</p></footer>
 <dialog id="sheet" aria-labelledby="dialog-title"><form method="dialog" class="dialog-head"><strong>1989</strong><button class="x" aria-label="Close dialog" value="close">×</button></form><div id="dialog-body"></div></dialog>
 <div id="toast" role="status" class="toast"></div></body></html>
