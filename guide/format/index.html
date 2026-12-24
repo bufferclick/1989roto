@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-base="../../" data-route="guide" data-edition="aec7260f004448ef"><head>
+<html lang="en" data-base="../../" data-route="guide" data-edition="a0f2e049b93d2fec"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111111"><meta name="referrer" content="no-referrer">
 <style>#entry-screen{display:none}html[data-preparing] body>:not(#entry-screen),html[data-session-pending] #account span{visibility:hidden}html[data-preparing] #entry-screen{display:grid}</style>
 <script>
@@ -7,21 +7,21 @@
 // cached module) the static site stays usable; never gate on a network success.
 document.documentElement.dataset.sessionPending='';
 setTimeout(()=>delete document.documentElement.dataset.sessionPending,12000);
-try { if(sessionStorage.getItem('1989.ready')!=='aec7260f004448ef') {
+try { if(sessionStorage.getItem('1989.ready')!=='a0f2e049b93d2fec') {
   document.documentElement.dataset.preparing='';
   setTimeout(()=>{
     if (!document.documentElement.hasAttribute('data-preparing')) return;
     delete document.documentElement.dataset.preparing;
     // If the module never loaded, the static pages still work. Don't make the
     // reader wait through this same timeout again on the next link in this tab.
-    try { sessionStorage.setItem('1989.ready','aec7260f004448ef'); } catch {}
+    try { sessionStorage.setItem('1989.ready','a0f2e049b93d2fec'); } catch {}
   },12000);
 } } catch { /* storage optional */ }
 </script>
 <link rel="prefetch" href="/mods/"><link rel="prefetch" href="/announcements/"><link rel="prefetch" href="/guide/">
 <link rel="canonical" href="https://1989.ro.to/guide/format/"><title>Supported slots and package format — 1989</title><link rel="icon" href="../../art/sigil.svg"><link rel="stylesheet" href="../../archive.css?v=fdbb5750e8f19aa3">
 <script type="application/json" id="site-routes">["/","/downloads/","/downloads/android/","/downloads/compiler/","/downloads/windows/","/guide/","/guide/install/","/guide/authoring/","/guide/format/","/guide/testing/","/guide/publishing/","/guide/mobile-signing/","/guide/ai/","/mods/","/mods/fast-intro/","/mods/performance-stats/","/mods/no-start-credits/","/mods/granny-spawn-selector/","/mods/pocket-menu/","/mods/double-saturation/","/creators/bufferclick/","/announcements/","/account/","/account/submissions/","/submit/","/moderation/","/moderation/submissions/","/admin/","/admin/announcements/new/","/read/"]</script>
-<script defer src="../../public-config.js"></script><script type="module" src="../../app.js?v=aec7260f004448ef"></script></head>
+<script defer src="../../public-config.js"></script><script type="module" src="../../app.js?v=a0f2e049b93d2fec"></script></head>
 <body><div id="entry-screen" role="status" aria-label="Preparing 1989"><img alt="1989" src="/art/1989-transparent.svg" width="98" height="65"></div><button class="skip" type="button">Skip to content</button>
 <header class="toolbar"><div class="wrap head-inner">
 <a class="brand" href="/" aria-label="1989 home"><img src="/art/1989-transparent.svg" width="65" height="43" alt="1989"></a>
@@ -30,7 +30,9 @@ try { if(sessionStorage.getItem('1989.ready')!=='aec7260f004448ef') {
 <section class="hero smallhero"><div class="wrap hero-inner"><div><p class="eyeline">Buffer Software &nbsp; / &nbsp; 1989</p><h1 id="location">Supported slots and package format</h1><p id="page-intro">1989 field manual</p></div></div></section>
 <main id="content" tabindex="-1" class="wrap"><article class="paper manual"><p>Each source path below is exact. Each text/JSON payload fits 1,024 UTF-8 bytes. Don’t add code, game assets, arbitrary callbacks or APKs. Use one path or combine compatible ones.</p>
 <dl><dt>overlay/player/intro.json</dt><dd><code>{"scale":20}</code> — the loaded intro and restart only. Restores the base clock at controls. Requires 26.11+; 26.12 also budgets fixed physics steps.</dd>
-<dt>overlay/hud/performance.json</dt><dd><code>{"enabled":true}</code> — FPS and frame time of images delivered by the game, not ping or touch delay. Requires 26.12+. Starting with 26.14 the bottom-left meter is 10sp with 50% opacity, including its background. Update the player and mod, then sign and install the game again. No script, destination or class name may be supplied.</dd>
+<dt>overlay/hud/performance.json</dt><dd><code>{"enabled":true}</code> — FPS and frame time of images delivered by the game, not ping or touch delay. Requires 26.12+. Starting with 26.14 the bottom-left meter is 10sp with 50% opacity. In 26.15 it moves two physical pixels right. Update the player and mod, then sign and install the game again. No script, destination or class name may be supplied.</dd>
+<dt>overlay/options/granny-spawn.json</dt><dd>Player 26.15+: <code>{"rooms":["basement","living-room","bedroom","middle-floor"]}</code>. Adds a separate four-stop Options slider, not an Item Preset or arbitrary coordinate.</dd>
+<dt>overlay/library/icon.png</dt><dd>Player 26.15+: optional 256 × 256 still PNG for this library row. Not the signed game icon. The byline uses the creator field.</dd>
 <dt>overlay/start/credits.json</dt><dd><code>{"skip":true}</code> — player 26.14+. Omit the DVloper and OmGi startup presentations; keep the Unity splash. No timing or scene name may be supplied.</dd>
 <dt>overlay/visuals/saturation.json</dt><dd><code>{"multiplier":2}</code> doubles saturation of the rendered game. Range 0 (greyscale) to 3; 1 is neutral. Player 26.13+.</dd>
 <dt>overlay/ui/menu.json</dt><dd>Player 26.13+: a draggable handle and 1–6 author-labelled buttons. A tap invokes a checked game action. Compose <code>addGold</code> (integer 1–1000), <code>setSaturation</code> (0–3) and <code>toggleStats</code> (no value).</dd>
@@ -40,6 +42,6 @@ try { if(sessionStorage.getItem('1989.ready')!=='aec7260f004448ef') {
 <dt>overlay/player/wake.json</dt><dd><code>{"speed":10}</code>, integer 10 only. Legacy bed-camera effect; does not shorten the whole wait.</dd>
 <dt>overlay/app/icon.png</dt><dd>Optional square, still 256 × 256 PNG up to 320 KiB. Launcher artwork, not your mod’s catalogue icon or avatar.</dd>
 <dt>overlay/app/export.json</dt><dd>All three keys required. Keep the default game ID for normal play. A new Android identity has separate data.</dd></dl><pre><code>{"apkName":"SoftFall.apk","appName":"Soft Fall","bundleId":"app.buffer.n1989.grannylegacy.modded"}</code></pre><h2>What the compiler writes</h2><p>A schema-1 ZIP with <code>manifest.json</code> at its root, and exactly the listed payloads. No enclosing folder, directory members, links or duplicates. The manifest contains schema, id, title, creator, version, target and files. Each file record lists path, uncompressed byte count and lowercase SHA-256. <code>roto.json</code> is not inside. A mod ID has 2–7 lowercase alphanumeric segments starting with a letter, separated by a dot or hyphen; no more than 64 characters. Versions have two or three numeric components of 1–4 digits.</p><p>The compiler also writes the generated mod bundle ID as a ZIP comment: <code>1989.bundle/1:</code> followed by a lowercase UUID v4. Keep the saved project or the initialized source for updates; start a new project for a different mod. This ID is not the APK package hint.</p><h2>A working menu recipe</h2><pre><code>{"title":"Mods","buttons":[{"label":"+1000 gold","action":"addGold","value":1000},{"label":"Colour ×2","action":"setSaturation","value":2},{"label":"Frame meter","action":"toggleStats"}]}</code></pre><p>Put this object in <code>overlay/ui/menu.json</code>. Compare the balance in the actual local Shop before and after using the first button. A screenshot of the mod button is not proof of a changed balance. For effects needing another game API, add and test a host capability against the pinned game before distributing a recipe.</p><p><a href="/guide/">Read the complete manual</a></p></article></main>
-<footer><div class="wrap footer-inner"><span><b>1989</b> &nbsp; by Buffer</span><span>Unofficial Granny: Legacy tools</span><a href="/announcements/">Announcements</a></div><p class="wrap site-revision">PR #15</p></footer>
+<footer><div class="wrap footer-inner"><span><b>1989</b> &nbsp; by Buffer</span><span>Unofficial Granny: Legacy tools</span><a href="https://github.com/bufferclick/1989">View on GitHub</a><a href="/announcements/">Announcements</a></div><p class="wrap site-revision">PR #16</p></footer>
 <dialog id="sheet" aria-labelledby="dialog-title"><form method="dialog" class="dialog-head"><strong>1989</strong><button class="x" aria-label="Close dialog" value="close">×</button></form><div id="dialog-body"></div></dialog>
 <div id="toast" role="status" class="toast"></div></body></html>
