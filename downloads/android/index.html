@@ -1,15 +1,30 @@
 <!doctype html>
-<html lang="en" data-base="../../" data-route="download"><head>
+<html lang="en" data-base="../../" data-route="download" data-edition="5e078fb784dd9c63"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111111"><meta name="referrer" content="no-referrer">
-<link rel="canonical" href="https://1989.ro.to/downloads/android/"><title>1989 for Android — 1989</title><link rel="icon" href="../../art/sigil.svg"><link rel="stylesheet" href="../../archive.css?v=a64663da2795b278">
-<script defer src="../../public-config.js"></script><script type="module" src="../../app.js?v=d430090cdc4785a6"></script></head>
-<body><button class="skip" type="button">Skip to content</button>
+<script>
+// One finite entry screen per tab and site edition. Without JS (or with an older
+// cached module) the static site stays usable; never gate on a network success.
+try { if(sessionStorage.getItem('1989.ready')!=='5e078fb784dd9c63') {
+  document.documentElement.dataset.preparing='';
+  setTimeout(()=>{
+    if (!document.documentElement.hasAttribute('data-preparing')) return;
+    delete document.documentElement.dataset.preparing;
+    // If the module never loaded, the static pages still work. Don't make the
+    // reader wait through this same timeout again on the next link in this tab.
+    try { sessionStorage.setItem('1989.ready','5e078fb784dd9c63'); } catch {}
+  },12000);
+} } catch { /* storage optional */ }
+</script>
+<link rel="prefetch" href="/mods/"><link rel="prefetch" href="/announcements/"><link rel="prefetch" href="/guide/">
+<link rel="canonical" href="https://1989.ro.to/downloads/android/"><title>1989 for Android — 1989</title><link rel="icon" href="../../art/sigil.svg"><link rel="stylesheet" href="../../archive.css?v=9c9f57b06b225e55">
+<script defer src="../../public-config.js"></script><script type="module" src="../../app.js?v=5e078fb784dd9c63"></script></head>
+<body><div id="entry-screen" role="status" aria-label="Preparing 1989"><img alt="1989" src="/art/1989-transparent.svg" width="98" height="65"></div><button class="skip" type="button">Skip to content</button>
 <header class="toolbar"><div class="wrap head-inner">
 <a class="brand" href="../../" aria-label="1989 home"><img src="../../art/1989-transparent.svg" width="65" height="43" alt="1989"></a>
 <nav aria-label="Main navigation"><a href="/downloads/" data-nav="home">Downloads</a><a href="../../mods/" data-nav="catalog">Mods</a><a href="/guide/" data-nav="manual">Guide</a></nav>
 <a id="account" href="../../account/" data-nav="account"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2.5a7.5 6 0 0 1 15 0V21"/></svg><span>Account</span></a></div></header>
-<section class="hero smallhero"><div class="wrap hero-inner"><div><p class="eyeline">Buffer Software &nbsp; / &nbsp; 1989</p><h1 id="location">1989 for Android</h1><p id="page-intro">Player 26.12 · Android 9 or later</p></div></div></section>
-<main id="content" tabindex="-1" class="wrap"><article class="paper manual"><p>Install the player, not a replacement for the original game. Keep any earlier player installation and the key it holds. Get mods separately.</p><a class="button primary" href="https://github.com/bufferclick/1989/releases/download/1989-player-v26.12/1989.apk">Download APK</a> <a class="button ghost" href="/guide/install/">Install guide</a></article></main>
-<footer><div class="wrap footer-inner"><span><b>1989</b> &nbsp; by Buffer</span><span>Unofficial Granny: Legacy tools</span><a href="/announcements/">Announcements</a></div><p class="wrap site-revision">PR #12</p></footer>
+<section class="hero smallhero"><div class="wrap hero-inner"><div><p class="eyeline">Buffer Software &nbsp; / &nbsp; 1989</p><h1 id="location">1989 for Android</h1><p id="page-intro">Player 26.13 · Android 9 or later</p></div></div></section>
+<main id="content" tabindex="-1" class="wrap"><article class="paper manual"><p>Install the player, not a replacement for the original game. Keep any earlier player installation and the key it holds. Get mods separately.</p><a class="button primary" href="https://github.com/bufferclick/1989/releases/download/1989-player-v26.13/1989.apk">Download APK</a> <a class="button ghost" href="/guide/install/">Install guide</a></article></main>
+<footer><div class="wrap footer-inner"><span><b>1989</b> &nbsp; by Buffer</span><span>Unofficial Granny: Legacy tools</span><a href="/announcements/">Announcements</a></div><p class="wrap site-revision">PR #13</p></footer>
 <dialog id="sheet" aria-labelledby="dialog-title"><form method="dialog" class="dialog-head"><strong>1989</strong><button class="x" aria-label="Close dialog" value="close">×</button></form><div id="dialog-body"></div></dialog>
 <div id="toast" role="status" class="toast"></div></body></html>
