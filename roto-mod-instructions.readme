@@ -1,134 +1,184 @@
-1989 by Buffer — ROTO author instructions
-Edition 26.4 | Recompiled Object & Tweak Overlay | schema 1
+1989 / AI mod author guide                                      Edition 26.12
+=============================================================================
+Target: Granny: Legacy Mobile 1.3.3 for Android, imported by 1989 26.12+.
 
-1. What you can build
+Repositories to visit before answering:
+  https://github.com/bufferclick/1989       player implementation, slots and device tests
+  https://github.com/bufferclick/1989roto   actual catalogue and site sources
+Human author guide (no AI): https://1989.ro.to/guide/authoring/
 
-A .roto is a bundle of named data resources for an Android host that supports
-ROTO API 1. It is not a general-purpose plugin system. Give each entry a path
-and a meaning that the host actually documents. Merely changing a filename
-won't create a timer, skip a splash screen or add a menu. This release contains
-no confirmed resource map for the stock Granny: Legacy APK. Do not include a
-DLL, APK, DEX, native library, script, modified game binary or someone else's
-assets without permission.
+Copyable request for an AI
+-------------------------
+My mod idea: [describe the effect]. My installed 1989 player edition: [version].
+Read https://github.com/bufferclick/1989 for the matching player and recipes,
+and https://github.com/bufferclick/1989roto for the public site and author tools.
+Check the actual release, not just the newest working branch. Identify the
+supported slot(s) before writing anything. If supported, provide the source
+folder, commands, compiled .roto if available, and an off/on/off device test.
+Separate archive validation from what was observed in the game. If a game
+capability is missing, name it; don't generate a pretend package.
 
-2. Start from a folder, not a game installation
+What you can promise
+--------------------
+A .roto is a ZIP of declarative data. It is not a plugin system and it is not an
+APK. An AI can make a working mod when the request maps to a slot below. It
+cannot make ANY imaginable Granny mod just by inventing files. New levels,
+new enemies, custom scripts, login changes and arbitrary asset replacements
+are not supported. Explain the missing capability instead of simulating the
+request with a title change. Do not include any original game, keys or logins.
 
-Copy examples/field-clock to a new working folder:
+What to give the player
+-----------------------
+Prefer the actual .roto, its source folder, supported player version, effects,
+and a short device test. If you cannot run the compiler, label your output as
+source, not a tested download. If you cannot run the game, distinguish format
+checks from observed behaviour. A ZIP opening successfully proves neither an
+earlier playable start nor that a particular physics object uses gravity.
 
-    my-overlay/
-      roto.json
-      overlay/
-        hud/
-          clock.json
+Supported overlay paths (case-sensitive; no others in this player)
+------------------------------------------------------------------
+  overlay/player/intro.json     {"scale":20}
+    The intro slot exists in 26.11+. Use player 26.12+ for paced physics.
+    Use exactly the scale key and the number 20. Does not accelerate the menu or loading I/O. When Mobile 1.3.3
+    enters the gameplay scene, it sets the simulation clock to 20; at control
+    handoff it restores 1 (or the winning separate startup-clock mod's value).
+    It re-arms for Pause > Restart Run, not just the first run after launch.
+    Stock bed clips keep their original keys. No FPS or wall-time guarantee.
+    For a test, play through to a working HUD, use Pause > Restart Run > Yes in
+    the SAME app process, and reach controls again. Check normal play afterward.
+    In the released 26.11 paired Android 14 test: loaded scene -> controls: fresh 21.76 s stock / 7.83 s mod;
+    same-process restart 18.62 s / 1.70 s. Normal-play probe also checked.
+    https://github.com/bufferclick/1989/actions/runs/51429061970
+    Remove the old library entry (same ID), import the new version, then sign.
 
-Example roto.json (UTF-8, exactly these five fields):
+  overlay/hud/performance.json  {"enabled":true}
+    Player 26.12+. The only accepted value is the JSON boolean true. An optional,
+    fixed player-owned Android display adapter measures timestamps of actual
+    game buffers and displays FPS and average ms per delivered frame. This is
+    not ping, input latency or the configured FPS cap. Packs contain no code.
 
-    {
-      "id": "buffer.field-clock",
-      "title": "Field Clock",
-      "creator": "Buffer",
-      "version": "1.0",
-      "target": "granny-legacy-android"
-    }
+  overlay/game/clock.json       {"scale":4}
+    A number: 0.5, 1, 2 or 4. The starting simulation clock, NOT an intro
+    lifecycle. Older projects and Fast Intro v2 retain the original behaviour.
+    Do not put 20 in this slot: it wouldn't re-arm on Restart or restore at the
+    HUD. Scripts may change the clock during play (including while paused).
 
-Use your own stable ID and creator name. An ID starts with a lowercase letter.
-Its first component contains lowercase letters or digits, followed by one to
-six more components separated by . or -. Each following component contains
-at least one lowercase letter or digit. Maximum: 64 characters. Versions use
-two or three numeric components of one to four digits, e.g. 1.0 or 1.2.10.
-All five strings must be nonempty single lines, with no surrounding whitespace
-and no more than 96 UTF-8 bytes each. The author manifest is at most 8 KiB.
+  overlay/world/gravity.json    {"multiplier":0.5}
+    A number: 0.5, 1, 1.5 or 2. Multiplies the stock vertical PhysicsManager
+    gravity (-9.81) for physics bodies that use it. Does not grant flight or
+    guarantee a change to scripted character movement. Stackable with clock.
 
-Example overlay/hud/clock.json:
+  overlay/menu/subtitle.txt     e.g. Moon room
+    One trimmed line of 1–32 printable ASCII characters; optional LF/CRLF.
+    No < or >. Adds text under the menu title. Older authored packs still work.
 
-    {"clockStyle":"stopwatch","textColor":"#f1e6d1"}
+  overlay/player/wake.json      exactly {"speed":10}
+    Legacy compatibility: integer 10, not 10.0. Retimes only the three bed-
+    camera clips, not control handoff or game speed. Neither this setting nor
+    the subtitle has a dedicated widget in the Electron editor.
 
-This illustrates a data file, not a working in-game stopwatch.
+  overlay/app/export.json       optional, exactly three string keys:
+    {"apkName":"MyGame.apk","appName":"My game","bundleId":"app.buffer.n1989.grannylegacy.modded"}
+    appName is the Android launcher label (trimmed, 1–64 UTF-8 bytes). apkName
+    is a suggested filename, NOT a public download or manual install step.
+    Start with a letter/digit, up to 55 more ASCII letters, digits, spaces,
+    underscores, dots or hyphens, then .apk. No '..' or Windows device names.
+    Keep the example bundleId for the default signed game or use
+    app.buffer.n1989.mods.<name> with 1–4 suffix segments matching
+    [a-z][a-z0-9_]{0,30}, max 96 characters overall. A different ID means a
+    different Android app and saves. Never use the original game's ID.
 
-3. Files and limits
+  overlay/app/icon.png          optional actual launcher artwork
+    A decodable 256 x 256 still PNG, max 320 KiB. Use your own licensed art.
+    In the editor choose a PNG/JPG/WebP to fit; if no icon is chosen, no icon
+    is shipped. Without an icon mod or personal override, keep the original
+    game icon. Blank game name means Granny: Legacy, not the library title.
 
-Use 1–64 files below overlay/. A file may be at its root or nested up to five
-folders below it. Each path component starts with a lowercase letter or digit;
-use lowercase letters, digits, hyphens and underscores thereafter. Limit each
-component to 48 characters (before the extension on a filename). No spaces,
-absolute paths, links, junctions, hidden project files or duplicate entries.
-Use a clean working folder, not a repository with a .git directory inside it.
+Each text/JSON payload must fit 1024 UTF-8 bytes. Numeric settings use JSON
+numbers, not strings/booleans. The HUD switch requires the boolean true. Do not package code,
+script hooks, offsets, Unity banks, whole APKs or arbitrary nested resources.
+The stock input must match 1.3.3; 1989 resolves only its own known recipes.
 
-  .json  UTF-8 JSON object or array
-  .txt   UTF-8 text
-  .png   PNG data with the standard PNG signature
+Worked example: a low-gravity mod that does not claim other slots
+-----------------------------------------------------------------
+  Low-gravity/
+    roto.json
+    overlay/world/gravity.json
 
-Each payload must be nonempty and at most 4 MiB. Total payload: at most
-16 MiB. The desktop compiler caps the source tree at 512 entries. The Android
-reader also rejects archives larger than 17 MiB. It checks the declared byte
-counts and SHA-256 digests before installing anything into the stack. These
-checks detect damage, not author identity or suitability for a particular game.
+roto.json (authoring metadata; this file does not go in the ZIP):
+  {"id":"example.low-gravity","title":"Low gravity","creator":"Your name","version":"1.0","target":"granny-legacy-android"}
+gravity.json:
+  {"multiplier":0.5}
 
-4. Compile on Windows (x64)
+To make a faster paced low-gravity game, also add overlay/game/clock.json
+with {"scale":2}. Omit any slot you don't need, including branding. A pack
+containing just gravity can stack with one that contains just the game clock.
+For follow-up editions, keep your mod ID and increment its version. Use your
+own ID; buffer.speedrun belongs to the Fast Intro mod, previously Speedrun.
 
-Use roto-mod-compiler.exe from Buffer’s companion kit or the published site. Compare its
-SHA-256 with the matching SHA256SUMS.txt. The executable is not Authenticode-signed; if
-your machine's policy doesn't allow it, build from source using step 7 instead.
-No Electron, game install, external runtime or administrator permission needed.
+Build the file
+--------------
+1. Open the 1989 ROTO Compiler (Electron) for Windows x64. Choose folder…
+   selects the folder containing roto.json and overlay/, not overlay/ itself.
+2. Set the mod title, creator, ID and version. The mod title is the library
+   title on the phone; game name and icon are separate, optional settings.
+3. Save project… writes a .1989project for reopening. Build .roto… writes a
+   NEW file OUTSIDE the source folder. Edit source payloads there and rebuild;
+   existing packs are never silently overwritten. Do not add the project file
+   or the output ZIP to the source folder. No internet or Python is required.
 
-Double-click the compiler, select the folder containing roto.json, then choose
-a NEW .roto file outside that folder. The compiler does not overwrite existing
-files. Cancel either picker to stop. With no changes to the inputs, a given
-compiler build produces the same bytes. There is also a command-line form:
+Automated build from saved settings: roto-mod-compiler.exe --project
+"Project.1989project" "New-file.roto" (put the command on one line).
+For raw sources in a checkout: python 1989roto/tools/compiler.py SOURCE NEW.roto
+The raw packer is not a game feature validator; use the slot list above.
 
-    .\roto-mod-compiler.exe .\examples\field-clock .\my-clock.roto
+Package contract for a tool-writing AI
+-------------------------------------
+Root manifest.json (schema=1 integer), exactly: schema, id, title, creator,
+version, target, files. The five string fields come from roto.json. Strings
+must be trimmed, nonempty, no ASCII controls/DEL, max 96 UTF-8 bytes. ID:
+[a-z][a-z0-9]*(?:[.-][a-z0-9]+){1,6}, max 64 chars. Version: two or three
+numeric components of 1–4 digits each. Target: granny-legacy-android.
+files is an array of {"path":"overlay/…","bytes":N,"sha256":"…"} objects.
+For each actual payload compute its byte length and lowercase SHA-256 of its
+uncompressed bytes. Do not hash the manifest or list the manifest in files.
+Only manifest.json and the listed payloads at those exact paths in the ZIP:
+no top folder, directory entries, duplicates, links or extra files. Deflate
+or store. No absolute paths. Keep all text UTF-8. Reopen the .roto, compare
+every member, recalculate every size/hash, and try installing through 1989.
 
-For a console-oriented platform build use the same two arguments. If compilation
-fails, check the filename shown, the target spelling, JSON syntax, size limits
-and whether the destination exists. Work on copies; do not select the game's
-source tree or installed APK.
+Use the current phone app
+-------------------------
+1. Install 1989 and use your own original Mobile 1.3.3 installation or APK.
+   There are no built-in mods. Add mod → Choose .roto files imports a pack;
+   Browse Community Mods opens the live catalogue. Tap a mod to reorder it
+   with Move up / Move down, turn it off, or remove it. The first enabled mod
+   wins per slot. Sign Granny counts contributing mods, not all imported rows.
+2. Home → Advanced settings shows the resulting game name and icon. Tap Edit
+   to use the mod choice, original branding or your own name/image. Personal
+   choices take precedence. ⋯ has appearance, updates, game file and links.
+3. Tap Sign Granny. 1989 builds and stages a separate signed copy privately.
+   Allow installation from 1989 if asked; confirm Android's Install/Update.
+   On success it opens the signed game. Cancel leaves Install game for retry.
+   Never tell the player to save the signed APK or hunt for it in Downloads.
+4. Keep previous 1989 apps and their data: each holds the private signing key
+   for its own game copies. For an existing copy keep its original signer.
+   The player updater also requires Android confirmation. Preview editions
+   are not in-place updates to the owner's permanent-key channel.
 
-5. Import and test
+Website: https://1989.ro.to/    Catalogue: https://1989.ro.to/mods/
 
-Install 1989.26.4.apk on Android 9 or newer. Install Granny: Legacy separately.
-Confirm its launcher package or identify the installed copy using the original
-APK. In Library, tap the bottom “import .roto(s)” button and select up to 16 packages per picker visit. Keep
-your originals. The manager stores validated copies in its own private library.
-Standard doesn't require Shizuku. Optional Shizuku requires its service to be
-running and permission granted; it transfers only the selected file descriptors.
+26.12: For the scoped 20x intro the player also scales the physics timestep
+only during the intro and restores its exact stock value at handoff. Do not
+promise a phone FPS improvement without measuring the same scene on that phone.
+The matched 20x emulator comparison counted only six presented buffers per intro:
+fresh 0.87 -> 1.04 FPS, Restart 2.48 -> 2.64 FPS. The intro ended sooner;
+that is not a smoothness fix on its own. https://github.com/bufferclick/1989/actions/runs/51448093575
+The player remembers the last confirmed signed game's identity for subsequent
+signs. Android preserves its private settings only on updates of the SAME
+installed game by the same signing identity. Never recommend clearing data.
 
-The manager keeps up to 32 packages. A new import goes to the top. For a given
-resource path, the highest enabled entry wins. “Manage overlay” lets you move,
-enable, disable or remove it. To replace an existing ID, remove the old copy
-first. Uninstalling 1989 removes its private library, not your original files.
-
-A paired host that implements the API declares integer manifest metadata
-app.buffer.n1989.ROTO_API=1. It queries content://app.buffer.n1989.overlays/v1/stack
-for enabled IDs, versions and titles, then opens a known resource for reading,
-for example content://app.buffer.n1989.overlays/v1/files/overlay/hud/clock.json.
-The provider checks the paired package, signer and caller's UID. The host must
-implement what each resource means. 1989 never injects or executes the archive.
-A successful import on an unsupported game is a local stack, not a gameplay test.
-
-6. Publish a listing
-
-Use https://1989.ro.to/ once the operator has deployed the catalogue. Sign in,
-choose “Submit a mod”, and enter a title, description, category, HTTPS thumbnail,
-GitHub profile and download URL. Use your own thumbnail or one you can license.
-GitHub supplies the avatar only. Download URLs must start with exactly:
-
-    https://karnlinks.pages.dev/
-
-Upload/host the package yourself; a listing stores the link, not the binary.
-Buffer reviews each revision. Check “My submissions” for the result and any
-rejection reason. Edits go back into review; the last approved revision stays
-public. Do not advertise an in-game effect unless you tested the specific host,
-mod version, Android device and stack order.
-
-7. Rebuild the desktop compiler
-
-Use Go 1.25.5 (no third-party Go modules). From compiler/ run:
-
-    go test ./...
-    go build -trimpath -buildvcs=false -ldflags="-s -w -H=windowsgui -buildid=" -o ../roto-mod-compiler.exe .
-
-Run the build command on Windows x64, or set GOOS=windows, GOARCH=amd64,
-CGO_ENABLED=0 when cross-compiling. On macOS or Linux use “go run . SOURCE
-NEW-FILE.roto” without the Windows linker flags. tools/compiler.py is the
-Python 3.10+ reference packer; compressed bytes may differ across implementations,
-but paths, manifest fields and file digests must agree.
+There is no arbitrary pause menu, movable widget or grant-coins slot. Do not
+simulate any of them with a title, a guessed path, or an APK inside the pack.
+For submission supply a square mod icon, verified GitHub author and an honest
+Yes/No generative AI disclosure. Public mod pages use paths, not fragments.
