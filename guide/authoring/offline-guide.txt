@@ -1,5 +1,5 @@
 1989 · Make a mod without AI
-Public player: 26.14. 
+Public player: 26.15. 
 
 Make your first mod by hand
 ===========================
@@ -62,7 +62,13 @@ overlay/player/intro.json
 {"scale":20} — the loaded intro and restart only. Restores the base clock at controls. Requires 26.11+; 26.12 also budgets fixed physics steps.
 
 overlay/hud/performance.json
-{"enabled":true} — FPS and frame time of images delivered by the game, not ping or touch delay. Requires 26.12+. Starting with 26.14 the bottom-left meter is 10sp with 50% opacity, including its background. Update the player and mod, then sign and install the game again. No script, destination or class name may be supplied.
+{"enabled":true} — FPS and frame time of images delivered by the game, not ping or touch delay. Requires 26.12+. Starting with 26.14 the bottom-left meter is 10sp with 50% opacity. In 26.15 it moves two physical pixels right. Update the player and mod, then sign and install the game again. No script, destination or class name may be supplied.
+
+overlay/options/granny-spawn.json
+Player 26.15+: {"rooms":["basement","living-room","bedroom","middle-floor"]}. Adds a separate four-stop Options slider, not an Item Preset or arbitrary coordinate.
+
+overlay/library/icon.png
+Player 26.15+: optional 256 × 256 still PNG for this library row. Not the signed game icon. The byline uses the creator field.
 
 overlay/start/credits.json
 {"skip":true} — player 26.14+. Omit the DVloper and OmGi startup presentations; keep the Unity splash. No timing or scene name may be supplied.
