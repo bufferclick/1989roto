@@ -148,6 +148,3 @@ Submit a mod and credit its author
 • Write a clear name and describe the tested effect and minimum player version. Choose the category. Answer Does this mod use generative AI in any way? Yes adds the public “Made with Generative Ai” label. No adds no label.
 
 • Submit for review. Open My submissions (https://1989.ro.to/account/submissions/) to see the status. Pending edits don’t replace the approved listing. Once accepted, open the card and copy its page URL, not the temporary download destination.
-
-Signed in but can’t submit?
-A GitHub profile and a running review service are separate requirements. The form checks the server before it sends any mod fields. If the endpoint is missing, repeated sign-ins will not install it. Site owner: check and enable submissions (https://github.com/bufferclick/1989roto/blob/main/ops/SUBMISSIONS.md). Do not share credentials or make private drafts public.
