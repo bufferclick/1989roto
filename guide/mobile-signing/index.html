@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-base="../../" data-route="guide" data-edition="a0f2e049b93d2fec"><head>
+<html lang="en" data-base="../../" data-route="moved" data-edition="090b9cb9323adf1e"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111111"><meta name="referrer" content="no-referrer">
 <style>#entry-screen{display:none}html[data-preparing] body>:not(#entry-screen),html[data-session-pending] #account span{visibility:hidden}html[data-preparing] #entry-screen{display:grid}</style>
 <script>
@@ -7,46 +7,28 @@
 // cached module) the static site stays usable; never gate on a network success.
 document.documentElement.dataset.sessionPending='';
 setTimeout(()=>delete document.documentElement.dataset.sessionPending,12000);
-try { if(sessionStorage.getItem('1989.ready')!=='a0f2e049b93d2fec') {
+try { if(sessionStorage.getItem('1989.ready')!=='090b9cb9323adf1e') {
   document.documentElement.dataset.preparing='';
   setTimeout(()=>{
     if (!document.documentElement.hasAttribute('data-preparing')) return;
     delete document.documentElement.dataset.preparing;
     // If the module never loaded, the static pages still work. Don't make the
     // reader wait through this same timeout again on the next link in this tab.
-    try { sessionStorage.setItem('1989.ready','a0f2e049b93d2fec'); } catch {}
+    try { sessionStorage.setItem('1989.ready','090b9cb9323adf1e'); } catch {}
   },12000);
 } } catch { /* storage optional */ }
 </script>
 <link rel="prefetch" href="/mods/"><link rel="prefetch" href="/announcements/"><link rel="prefetch" href="/guide/">
-<link rel="canonical" href="https://1989.ro.to/guide/mobile-signing/"><title>Set up the player update key from mobile — 1989</title><link rel="icon" href="../../art/sigil.svg"><link rel="stylesheet" href="../../archive.css?v=fdbb5750e8f19aa3">
+<meta http-equiv="refresh" content="0; url=/guide/#ch-mobile-signing"><link rel="canonical" href="https://1989.ro.to/guide/"><title>Guide — 1989</title><link rel="icon" href="../../art/sigil.svg"><link rel="stylesheet" href="../../archive.css?v=02dbb62c5aa7e963">
 <script type="application/json" id="site-routes">["/","/downloads/","/downloads/android/","/downloads/compiler/","/downloads/windows/","/guide/","/guide/install/","/guide/authoring/","/guide/format/","/guide/testing/","/guide/publishing/","/guide/mobile-signing/","/guide/ai/","/mods/","/mods/fast-intro/","/mods/performance-stats/","/mods/no-start-credits/","/mods/granny-spawn-selector/","/mods/pocket-menu/","/mods/double-saturation/","/creators/bufferclick/","/announcements/","/account/","/account/submissions/","/submit/","/moderation/","/moderation/submissions/","/admin/","/admin/announcements/new/","/read/"]</script>
-<script defer src="../../public-config.js"></script><script type="module" src="../../app.js?v=a0f2e049b93d2fec"></script></head>
+<script defer src="../../public-config.js"></script><script type="module" src="../../app.js?v=090b9cb9323adf1e"></script></head>
 <body><div id="entry-screen" role="status" aria-label="Preparing 1989"><img alt="1989" src="/art/1989-transparent.svg" width="98" height="65"></div><button class="skip" type="button">Skip to content</button>
 <header class="toolbar"><div class="wrap head-inner">
 <a class="brand" href="/" aria-label="1989 home"><img src="/art/1989-transparent.svg" width="65" height="43" alt="1989"></a>
 <nav aria-label="Main navigation"><a href="/downloads/" data-nav="home">Downloads</a><a href="/mods/" data-nav="catalog">Mods</a><a href="/guide/" data-nav="manual">Guide</a></nav>
 <a id="account" href="/account/" data-nav="account"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2.5a7.5 6 0 0 1 15 0V21"/></svg><span>Account</span></a></div></header>
-<section class="hero smallhero"><div class="wrap hero-inner"><div><p class="eyeline">Buffer Software &nbsp; / &nbsp; 1989</p><h1 id="location">Set up the player update key from mobile</h1><p id="page-intro">1989 field manual</p></div></div></section>
-<main id="content" tabindex="-1" class="wrap"><article class="paper manual"><p><b>For the owner of the 1989 player only.</b> Mod creators and players do not need this setup. The permanent player key signs manager updates; it is not the game key Android generates inside each 1989 installation, and it is not the website credential. The public stable 26.12 is already signed. Do not generate another key; the commands below are for initial provisioning or restoring the original backup only.</p>
-<h2>Preferred: Termux</h2><p>Use a maintained Termux installation. Work inside its private home, not Downloads or shared storage. These commands open the normal GitHub device login: enter its code only on GitHub.</p>
-<pre><code>pkg update
-pkg install python gh openjdk-17 coreutils
-# Authenticate to github.com in YOUR terminal. Use the browser/device flow.
-gh auth login --hostname github.com --web</code></pre><p>Already created a player.p12 on another device? Do not create a second key. Restore the original encrypted backup privately, and run the Python command with <code>--existing</code> before the path, only if the secret is missing. For a first-time setup:</p>
-<pre><code>(
-set -eu
-umask 077
-tools="$HOME/1989-player-tools/1989/mod-studio/publish"
-backup="$HOME/1989-private-backup"
-mkdir -p "$tools" "$backup"; chmod 700 "$backup"
-helper="$tools/setup-player-key.py"
-gh api 'repos/bufferclick/1989/contents/1989/mod-studio/publish/setup-player-key.py?ref=21e03c302fc161d76ec29999a89377b58624ecbe' --jq '.content' > "$tools/helper.b64"
-base64 -d "$tools/helper.b64" > "$helper"
-printf '%s  %s\n' afa302e088e9f7620d26ae921610db82264ad00c5d01c54eeaa88fa31e690af0 "$helper" | sha256sum -c -
-python3 "$helper" "$backup/player.p12"
-)</code></pre><p>Enter the backup password at the hidden prompt. The helper refuses to overwrite a key or replace an existing Actions secret. Keep a second encrypted backup outside Termux and keep the password separately. Uninstalling Termux deletes its private home.</p>
-<h2>Google Cloud Shell</h2><p>Technically yes: the same Linux helper runs in an interactive personal Cloud Shell with Python 3, GitHub CLI and JDK 17 (<code>command -v python3 gh keytool</code>). Install missing tools first and sign in to GitHub, not just Google. Prefer Termux for a production key: Cloud Shell’s home is persistent cloud storage, and the VM is temporary. Never use a shared project shell, paste a keystore into a terminal command, or rely on the shell as your only backup.</p><p>“Configured” means the repository accepted <code>ANDROID_PLAYER_SIGNING</code>. A later tested, owner-signed stable APK is still needed; this cannot turn an older preview into an in-place update. Never send the password, secret or .p12 in chat.</p><p><a href="/guide/">Read the complete manual</a></p></article></main>
-<footer><div class="wrap footer-inner"><span><b>1989</b> &nbsp; by Buffer</span><span>Unofficial Granny: Legacy tools</span><a href="https://github.com/bufferclick/1989">View on GitHub</a><a href="/announcements/">Announcements</a></div><p class="wrap site-revision">PR #16</p></footer>
+<section class="hero smallhero"><div class="wrap hero-inner"><div><p class="eyeline">Buffer Software &nbsp; / &nbsp; 1989</p><h1 id="location">Guide</h1><p id="page-intro">This chapter has moved into the complete guide.</p></div></div></section>
+<main id="content" tabindex="-1" class="wrap"><article class="paper manual"><a class="button primary" href="/guide/#ch-mobile-signing">Open chapter in the guide</a></article></main>
+<footer><div class="wrap footer-inner"><span><b>1989</b> &nbsp; by Buffer</span><span>Unofficial Granny: Legacy tools</span><a href="https://github.com/bufferclick/1989">View on GitHub</a><a href="/announcements/">Announcements</a></div><p class="wrap site-revision">PR #17</p></footer>
 <dialog id="sheet" aria-labelledby="dialog-title"><form method="dialog" class="dialog-head"><strong>1989</strong><button class="x" aria-label="Close dialog" value="close">×</button></form><div id="dialog-body"></div></dialog>
 <div id="toast" role="status" class="toast"></div></body></html>
