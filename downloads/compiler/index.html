@@ -1,34 +1,37 @@
 <!doctype html>
-<html lang="en" data-base="../../" data-route="download" data-edition="090b9cb9323adf1e"><head>
+<html lang="en" data-base="../../" data-route="download" data-edition="8a6d1b225f0bf961"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111111"><meta name="referrer" content="no-referrer">
 <style>#entry-screen{display:none}html[data-preparing] body>:not(#entry-screen),html[data-session-pending] #account span{visibility:hidden}html[data-preparing] #entry-screen{display:grid}</style>
 <script>
+// Apply an explicit choice before the first stylesheet paint. With no choice (or no JS), CSS follows the OS.
+try { const mode=localStorage.getItem('1989.theme'); if(mode==='dark'||mode==='light')document.documentElement.dataset.theme=mode; } catch {}
 // One finite entry screen per tab and site edition. Without JS (or with an older
 // cached module) the static site stays usable; never gate on a network success.
 document.documentElement.dataset.sessionPending='';
 setTimeout(()=>delete document.documentElement.dataset.sessionPending,12000);
-try { if(sessionStorage.getItem('1989.ready')!=='090b9cb9323adf1e') {
+try { if(sessionStorage.getItem('1989.ready')!=='8a6d1b225f0bf961') {
   document.documentElement.dataset.preparing='';
   setTimeout(()=>{
     if (!document.documentElement.hasAttribute('data-preparing')) return;
     delete document.documentElement.dataset.preparing;
     // If the module never loaded, the static pages still work. Don't make the
     // reader wait through this same timeout again on the next link in this tab.
-    try { sessionStorage.setItem('1989.ready','090b9cb9323adf1e'); } catch {}
+    try { sessionStorage.setItem('1989.ready','8a6d1b225f0bf961'); } catch {}
   },12000);
 } } catch { /* storage optional */ }
 </script>
 <link rel="prefetch" href="/mods/"><link rel="prefetch" href="/announcements/"><link rel="prefetch" href="/guide/">
-<link rel="canonical" href="https://1989.ro.to/downloads/compiler/"><title>ROTO Mod Compiler — 1989</title><link rel="icon" href="../../art/sigil.svg"><link rel="stylesheet" href="../../archive.css?v=02dbb62c5aa7e963">
-<script type="application/json" id="site-routes">["/","/downloads/","/downloads/android/","/downloads/compiler/","/downloads/windows/","/guide/","/guide/install/","/guide/authoring/","/guide/format/","/guide/testing/","/guide/publishing/","/guide/mobile-signing/","/guide/ai/","/mods/","/mods/fast-intro/","/mods/performance-stats/","/mods/no-start-credits/","/mods/granny-spawn-selector/","/mods/pocket-menu/","/mods/double-saturation/","/creators/bufferclick/","/announcements/","/account/","/account/submissions/","/submit/","/moderation/","/moderation/submissions/","/admin/","/admin/announcements/new/","/read/"]</script>
-<script defer src="../../public-config.js"></script><script type="module" src="../../app.js?v=090b9cb9323adf1e"></script></head>
+<link rel="canonical" href="https://1989.ro.to/downloads/compiler/"><title>ROTO Mod Compiler — 1989</title><link rel="icon" href="../../art/sigil.svg"><link rel="stylesheet" href="../../archive.css?v=fb1378b41f9b9a92">
+<script type="application/json" id="site-routes">["/","/downloads/","/downloads/android/","/downloads/compiler/","/downloads/windows/","/guide/","/guide/install/","/guide/authoring/","/guide/format/","/guide/testing/","/guide/publishing/","/guide/mobile-signing/","/guide/ai/","/mods/","/mods/fast-intro/","/mods/performance-stats/","/mods/no-start-credits/","/mods/granny-spawn-selector/","/mods/granny-optimized/","/mods/pocket-menu/","/mods/double-saturation/","/creators/bufferclick/","/announcements/","/account/","/account/submissions/","/submit/","/moderation/","/moderation/submissions/","/admin/","/admin/announcements/new/","/read/"]</script>
+<script defer src="../../public-config.js"></script><script type="module" src="../../app.js?v=8a6d1b225f0bf961"></script></head>
 <body><div id="entry-screen" role="status" aria-label="Preparing 1989"><img alt="1989" src="/art/1989-transparent.svg" width="98" height="65"></div><button class="skip" type="button">Skip to content</button>
 <header class="toolbar"><div class="wrap head-inner">
 <a class="brand" href="/" aria-label="1989 home"><img src="/art/1989-transparent.svg" width="65" height="43" alt="1989"></a>
 <nav aria-label="Main navigation"><a href="/downloads/" data-nav="home">Downloads</a><a href="/mods/" data-nav="catalog">Mods</a><a href="/guide/" data-nav="manual">Guide</a></nav>
-<a id="account" href="/account/" data-nav="account"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2.5a7.5 6 0 0 1 15 0V21"/></svg><span>Account</span></a></div></header>
+<a id="account" href="/account/" data-nav="account"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2.5a7.5 6 0 0 1 15 0V21"/></svg><span>Account</span></a>
+<label class="theme-switch" hidden title="Site theme"><span class="visually-hidden">Color theme</span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g data-icon="system"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v3m-4 0h8"/></g><g data-icon="light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g><g data-icon="dark"><path d="M20 15.1A8.6 8.6 0 0 1 8.9 4a9 9 0 1 0 11.1 11.1Z"/></g></svg><select id="site-theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div></header>
 <section class="hero smallhero"><div class="wrap hero-inner"><div><p class="eyeline">Buffer Software &nbsp; / &nbsp; 1989</p><h1 id="location">ROTO Mod Compiler</h1><p id="page-intro">Offline Electron editor for Windows x64.</p></div></div></section>
 <main id="content" tabindex="-1" class="wrap"><article class="paper manual"><p>Choose a project folder, save a .1989project, and build a .roto. The EXE contains no game or bundled mods. Get optional files from the <a href="/mods/">mods page</a>.</p><a class="button primary" href="https://github.com/bufferclick/1989/releases/download/roto-compiler-26.15/roto-mod-compiler.exe">Download EXE</a> <a class="button ghost" href="/guide/#ch-authoring">Make a mod</a></article></main>
-<footer><div class="wrap footer-inner"><span><b>1989</b> &nbsp; by Buffer</span><span>Unofficial Granny: Legacy tools</span><a href="https://github.com/bufferclick/1989">View on GitHub</a><a href="/announcements/">Announcements</a></div><p class="wrap site-revision">PR #17</p></footer>
+<footer><div class="wrap footer-inner"><span><b>1989</b> &nbsp; by Buffer</span><span>Unofficial Granny: Legacy tools</span><a href="https://github.com/bufferclick/1989">View on GitHub</a><a href="/announcements/">Announcements</a></div><p class="wrap site-revision">PR #18</p></footer>
 <dialog id="sheet" aria-labelledby="dialog-title"><form method="dialog" class="dialog-head"><strong>1989</strong><button class="x" aria-label="Close dialog" value="close">×</button></form><div id="dialog-body"></div></dialog>
 <div id="toast" role="status" class="toast"></div></body></html>
