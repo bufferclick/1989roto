@@ -13,7 +13,7 @@ CONTENTS
 09  Build a mod / Predict the winning effect before signing
 10  Build a mod / Combining effects without making up actions
 11  Build a mod / Workshop: build a working Practice menu offline
-12  Build a mod / Six real mod projects, file by file
+12  Build a mod / Seven real mod projects, file by file
 13  Observe the game / Separate Granny spawn selection from Item Preset
 14  Observe the game / Credits, the Unity wordmark and real loading time
 15  Observe the game / Delivered frames, heating and touch response
@@ -40,7 +40,7 @@ CONTENTS
 36  Source reader / Stable player discovery
 37  Source reader / Unity maintainer integration sample
 38  Source reader / Two distinguishable audio controls
-39  Source reader / Candidate mobile profile
+39  Source reader / Mobile rendering profile in player 26.17
 40  Source reader / Frame interval statistics
 
 01 / Start here
@@ -48,6 +48,17 @@ Choose the right path
 =====================
 
 1989 takes small, declarative mod files and uses them to build a separate, locally signed copy of Granny: Legacy Mobile 1.3.3. A reader with a phone can start at Install. A mod author can start at Soft Fall and build a playable example. Someone implementing a missing feature should start at the stock game map, not at the ZIP writer.
+
+Can an AI make any mod from this book?
+No. This is a guide to the documented 1989 interfaces for a particular game and player, not every part of Granny: Legacy or an editable copy of the shipped Unity project. More text cannot create a game hook. Distinguish three cases:
+
+• Supported: “give me a Practice menu with a +25 gold button and a frame meter.” Both actions have consumers. The TXT-only Practice recipe was built and played on Android 14 with public player 26.14: the shop balance went from 0 to 25, the meter produced gameplay samples, and the menu disappeared after disabling and signing again. That proves this recipe on that setup, not every variation.
+
+• A new combination: pair half gravity with the existing frame meter. Identify both exact slots, check their minimum editions and priority, then test them together and separately. A plausible combination is not automatically a tested one.
+
+• Missing capability: “play my own chase recording except during Holiday mode.” A stock music selector or a chase option in the shop does not accept an author’s audio file. The Custom Theme Songs case study separates what is known from the new importer, playback integration, state changes and device tests that would be needed.
+
+Give an AI the complete TXT, the installed player and game versions, and an observable success condition. Ask it to name the documented consumer for each requested effect and supply editable files and a reproducible test. If a consumer is missing, ask for that gap explicitly, not an invented filename, a fake download or a promise that an untested mod works.
 
 Which file do I need?
 
@@ -61,7 +72,7 @@ Which file do I need?
 
 Versions in this book
 The game version is 1.3.3. A player edition such as 26.16 describes 1989 for Android, not Granny. A compiler edition describes the Windows authoring program. A version such as Performance Stats 1.2 identifies an independent mod family. They do not advance together. In particular, 26.16 can change what a previously downloaded .roto does after re-signing without changing a byte of that .roto.
-The stable 26.16 reference comes from a signed, tested release. Entries explicitly marked 26.17 development describe the next player's implementation, not capabilities retroactively added to 26.16. Check the edition installed on your phone. Never select a development slot just because this book describes it. Where the book uses captured numbers, it identifies the test and what it cannot establish.
+The player source reader is pinned to the build that became public 26.17. Android 14 updated the installed public 26.16 app through its normal release channel and read back the exact 26.17 APK. Check the player edition on your own device. The public Windows compiler is still 26.15; the separately labelled project-worker listings describe the tested authoring source, not a newly released EXE. The offline writer in the Practice workshop checks the selected player contract.
 
 What “works” means
 
@@ -299,10 +310,13 @@ overlay/player/intro.json
 {"scale":20} — the loaded intro and restart only. Restores the base clock at controls. Requires 26.11+; 26.12 also budgets fixed physics steps.
 
 overlay/hud/performance.json
-{"enabled":true} — FPS and frame time of images delivered by the game, not ping or touch delay. Requires 26.12+. Starting with 26.14 the bottom-left meter is 10sp with 50% opacity. In 26.15 it moves two physical pixels right. Update the player and mod, then sign and install the game again. No script, destination or class name may be supplied.
+{"enabled":true} — FPS and frame time of images delivered by the game, not ping or touch delay. Requires 26.12+. Starting with 26.14 the bottom-left meter is 10sp with 50% opacity. In 26.15 it moves two physical pixels right; 26.16 keeps that position. In 26.17 it moves two physical pixels up with no horizontal change. Keep Stats 1.2, update the player, then sign and install the game again. No script, destination or class name may be supplied.
 
 overlay/options/granny-spawn.json
-Player 26.15+: {"rooms":["basement","living-room","bedroom","middle-floor"]}. Adds a separate four-stop Options slider, not an Item Preset or arbitrary coordinate.
+Player 26.15+: {"rooms":["basement","living-room","bedroom","middle-floor"]}. Adds a separate four-stop Options slider, not an Item Preset or arbitrary coordinate. On 26.17 its caption shows the selected room.
+
+overlay/graphics/render-budget.json
+Player 26.17+: {"profile":"mobile"} selects the reversible, lower-detail render profile. This does not remove the stock FPS limit. See Delivered frames, heating and touch response (https://1989.ro.to/guide/#ch-performance) for the measured tradeoff.
 
 overlay/library/icon.png
 Player 26.15+: optional 256 × 256 still PNG for this library row. Not the signed game icon. The byline uses the creator field.
@@ -429,7 +443,7 @@ For “brighter with an FPS readout and an easier landing,” define three indep
 Workshop: build a working Practice menu offline
 ===============================================
 
-Everything required to write the example pack is below. Use Python 3.11 or newer; no network or package install is needed. Save the contents between each pair of file markers, without the markers. Put author.py beside the Practice directory, not inside it. Run the command from their shared parent. Keep your generated bundle UUID. This program builds a .roto; do not put the program itself inside the mod.
+Everything required to write the example pack is below. Use Python 3.11 or newer; no network or package install is needed. Use Copy on each named file below. In the TXT or script-free edition, save the contents between the file markers, without the markers. Put author.py beside the Practice directory, not inside it. Run the command from their shared parent. Keep your generated bundle UUID. This program builds a .roto; do not put the program itself inside the mod.
 
 BEGIN FILE: Practice/roto.json
 {"id":"example.practice-menu","title":"Practice menu","creator":"Your name","version":"1.0","target":"granny-legacy-android"}
@@ -541,8 +555,8 @@ The first run initializes a missing family ID. Subsequent runs retain it. Use a 
 
 
 12 / Build a mod
-Six real mod projects, file by file
-===================================
+Seven real mod projects, file by file
+=====================================
 
 These are the exact text payloads and identities from published or historical source families. Inspect them to understand the contract; do not copy another family’s UUID into a new release. Binary artwork is not text. Download the original package or provide your own valid PNG as appropriate. The archived menu and saturation examples still illustrate supported slots but are not active catalogue listings.
 
@@ -618,6 +632,23 @@ overlay/start/credits.json
 
 {"skip":true}
 
+GrannyOptimized
+1989roto/mods-src/granny-optimized/
+roto.json
+
+{
+  "id": "buffer.granny-optimized",
+  "title": "GrannyOptimized",
+  "creator": "bufferclick",
+  "version": "1.0",
+  "target": "granny-legacy-android",
+  "bundleUuid": "86bf0f8c-f696-418f-9223-5fd033a7d70b"
+}
+
+overlay/graphics/render-budget.json
+
+{"profile":"mobile"}
+
 Pocket Menu
 1989roto/mods-src/pocket-menu/
 roto.json
@@ -666,8 +697,8 @@ The pack family requests exactly four fixed room names. It supplies neither worl
 
 The stable 26.16 handoff used separate Files import, four games entered in order 3, 1, 4, 2, playable HUD/Pause, then disable and sign again to restore the original layout. A separate non-shipping observer measured the actor against the expected markers. Production player proof used no actor observer. Together these address two questions: can a user finish the flow, and did the actual actor start in the selected area?
 
-Changing captions in the next layout
-The 26.17 authoring snapshot moves the clone farther below Item Preset and binds the room name in its caption to the visible slider. The intended caption is Granny spawn (Bedroom) at stop 3, not a static four-room legend. The recipe activates the added control on Play, not while the title is still loading. It is the player's scene recipe that changes; editing a library label, applying a different icon or reinstalling only the old .roto cannot shift a rail in an already installed game.
+The changing caption in 26.17
+In the 26.17 signed game the selector rail was 79 px below Item Preset at 1440 × 720. Each stop showed one room name: Granny spawn (Bedroom) at stop 3, for example. Stops 3, 1, 4 and 2 were played; turning the separate selector mod off and signing again restored the original bundle. The recipe activates the added control on Play, not while the title is still loading. It is the player's scene recipe that changes; editing a library label, applying a different icon or reinstalling only the old .roto cannot shift a rail in an already installed game.
 
 Useful acceptance photos
 At every stop capture the entire Options surface, not just the new text. Check that there is only one room caption, no neighbouring caption outside the rail, no clipping of the longest room name, and visible gaps to the adjacent Item Preset and Continue controls. Hold the preset unchanged. Enter an actual run, observe a moving game and open Pause. Disable the selector, rebuild and confirm both standard Options and a normal game start. A slider screenshot is a layout test; it is not a spawn-location test.
@@ -680,7 +711,7 @@ Credits, the Unity wordmark and real loading time
 Stock Mobile 1.3.3 contains an authored three-entry startup playlist. The first sprite has an empty recorded name and a 2 s duration. The other entries are DVloperskylt3 at 2 s and OmGiCredit_GrannyProjects at 3.5 s. The optional No Start Credits pack in the released player omits the latter two; it does not make the stock engine wordmark disappear.
 
 Why a shorter playlist is not fifty times faster loading
-Several things can overlap: Android creating the process, Unity starting, texture or shader work, a minimum splash display and the first menu frame. A 2.00 s authored interval divided by 50 is 0.04 s. It may not control the engine's own minimum display or total title-ready time. The 26.17 recipe requests the shorter surviving entry without accelerating the global game clock. Two earlier splash-flag experiments still recorded Unity branding; a flag alone is not evidence of a skip.
+Several things can overlap: Android creating the process, Unity starting, texture or shader work, a minimum splash display and the first menu frame. A 2.00 s authored interval divided by 50 is 0.04 s. It may not control the engine's own minimum display or total title-ready time. The 26.17 recipe requests the shorter surviving entry without accelerating the global game clock. The 0.04 s entry was read back in the signed game. At six samples per second, the Unity mark matched eight stock frames and ten modified frames; neither a skip nor a visible fifty-fold reduction was observed.
 
 How to test it
 
@@ -706,9 +737,12 @@ Useful comparisons
 Keep the same Performance Stats pack enabled on both sides; if it introduces overhead, both sides pay it. Use the same game, edition, sign key, screen size, FOV, visible scene, cap, texture settings and input route. Read the stock FPS Limit caption after moving it. A rightmost handle or vSyncCount=0 is not evidence that the game selected Unlimited. On Mobile 1.3.3 the observed captions, left to right, are FPS Limit (V-Sync), (30), (60), (90), (120), and (144). These were read from all six matched stock Visuals frames in Android check 51810586409. Neither V-Sync nor 144 means uncapped. Use 144 for a highest-stock-limit comparison and label it as such. A genuinely uncapped comparison needs a build with a separately verified uncapped setting; even then GPU, CPU, compositor, display or thermal policy can limit the delivered frames.
 Use repeated A/B/B/A runs and keep raw producer timestamps, visible meter samples and the duration of each take. Discard setup/loading time only according to a rule chosen before measuring. Count stalls in the observed gameplay window. For aggregate FPS add delivered intervals and divide by total time. Report median and p95 frame times, sample counts and the longest interval as well as FPS. A smoother p95 is useful even if a 60 Hz display cannot show a higher average.
 
-GrannyOptimized — development contract
-overlay/graphics/render-budget.json with {"profile":"mobile"} selects a bounded, reversible player recipe, not an arbitrary tuning script. The GO library art identifies the separate pack. Fixed DPI requests a 240-DPI render target and avoids forcing the Android window or display to a different user density. Quality-tier edits limit LOD and texture work, disable LOD cross-fading and soft vegetation, and cap particle collision raycasts. The original tiers already had shadows and antialiasing disabled; listing those as wins would misrepresent the stock input. Lower detail and sharper LOD transitions are tradeoffs.
+GrannyOptimized — player 26.17 contract
+overlay/graphics/render-budget.json with {"profile":"mobile"} selects a bounded, reversible player recipe, not an arbitrary tuning script. Download GrannyOptimized 1.0 separately from Mods; the GO library art identifies the pack. It is not bundled in the player or an update for another family. Fixed DPI requests a 240-DPI render target and avoids forcing the Android window or display to a different user density. Quality-tier edits limit LOD and texture work, disable LOD cross-fading and soft vegetation, and cap particle collision raycasts. The original tiers already had shadows and antialiasing disabled; listing those as wins would misrepresent the stock input. Lower detail and sharper LOD transitions are tradeoffs.
 The touch path requests unbuffered dispatch for a touchscreen gesture and still forwards it exactly once. This avoids writing an input polling loop or simulating taps. It cannot guarantee lower end-to-end latency on every device. Disabling the mod and signing the same game again should restore the stock quality fields. Do not combine a clock change or an FPS cap override with a test meant to isolate rendering work.
+
+What the tested player delivered
+On the exact 26.17 player, four Day 1 gameplay windows kept Performance Stats on and the stock selector at FPS Limit (144). In order: A1 off 2.16 FPS / p95 486.43 ms; B1 on 2.22 / 478.11; B2 on after a cold relaunch 2.28 / 465.48; A2 restored 2.11 / 500.66. Summed intervals divided by summed elapsed time: 2.13 FPS off and 2.25 on (+5.4% on this software renderer). All observed intervals exceeded 33.3 ms. The median tap-to-observed-Pause time did not improve. These figures are not handset FPS, battery savings or a physical latency measurement. The earlier +8.4% rehearsal used another player build; do not pool the windows.
 
 Measuring the phone, not the emulator
 An API 34 software renderer is useful for reproducible game UI and buffer observations, not estimating an A56's battery drain or surface temperature. For sustained handset measurements, record model, refresh settings, charge state, starting thermal state, room conditions, game area and route. Test identical lengths with rest between runs. An uncapped run may produce more frames and more heat, even if the work per frame goes down. Use uncapped measurements for headroom; choose a sustainable cap for everyday play.
@@ -759,7 +793,7 @@ Verify the visible mod title, creator, version and enabled state. Check Mod deta
 Stop before proceeding if an in-place update was intended. Compare package name, global versus isolated game, player installation and signing history. Two copies with similar visible names may use different game IDs or keys. A settings file is not a keystore. A separate preview is not an upgrade to the permanent stable package. Keep the old installation until you understand which one owns your saves.
 
 “The meter didn't move”
-The meter's position is in the local game host supplied by the player. The descriptor does not contain coordinates. Record the player version, sign again with Performance Stats enabled, and check the game that Android actually updated. Compare the letters FPS on equal-resolution captures, not left edges of strings with different digit counts. 26.15 moved the meter two physical pixels right; 26.16 kept that position; the next change targets two physical pixels up with no further horizontal offset.
+The meter's position is in the local game host supplied by the player. The descriptor does not contain coordinates. Record the player version, sign again with Performance Stats enabled, and check the game that Android actually updated. Compare the letters FPS on equal-resolution captures, not left edges of strings with different digit counts. 26.15 moved the meter two physical pixels right; 26.16 kept that position; updating the same installed game from 26.16 to 26.17 moved those glyphs two physical pixels up with no further horizontal offset.
 
 “The title appears stuck”
 First distinguish a visible but unresponsive game from Android Home, another activity, a dark transition, or a real title. Record which foreground package you saw, whether Play responds, how long you waited, whether the game remained alive, and whether a completely plain signed copy behaves differently. Do not call an Options reference image proof that your signed game reached Options. Do not clear saves or reinstall everything just to make a test green.
@@ -909,7 +943,7 @@ Package writer
 ==============
 
 Start at make(); compare read_parts() with write_archive(). The former accepts a limited container vocabulary. It does not decide whether a particular game will consume a slot.
-26.16 stable · 1989roto/tools/compiler.py (https://github.com/bufferclick/1989/blob/e71fcfdb1a3956dac4c6b84ac82b53b9b8637b5d/1989roto/tools/compiler.py)
+Tested Windows project worker (not a new public EXE) · 1989roto/tools/compiler.py (https://github.com/bufferclick/1989/blob/6122dba4ec0b40cdfed0025a2354e05ace01119b/1989roto/tools/compiler.py)
 Source SHA-256: ca5861354eb1f69c005ed30a1f02817a5c519a1cf96dc77b5222ebd32dd0bfbf.
 
 """1989 / ROTO 1. Build deterministic, data-only packages. No game or code execution."""
@@ -1053,8 +1087,8 @@ Project and effect validation
 =============================
 
 Start at check_slots(), then follow build(). This is the desktop worker; an editor project is not a payload for Android.
-26.16 stable · 1989roto/tools/projects.py (https://github.com/bufferclick/1989/blob/e71fcfdb1a3956dac4c6b84ac82b53b9b8637b5d/1989roto/tools/projects.py)
-Source SHA-256: 6c7604b5ef11a2d67d8834fbce1a8061f02f40ab957febd5a393004fcf89a16a.
+Tested Windows project worker (not a new public EXE) · 1989roto/tools/projects.py (https://github.com/bufferclick/1989/blob/6122dba4ec0b40cdfed0025a2354e05ace01119b/1989roto/tools/projects.py)
+Source SHA-256: 7a246c4b2953a99b68d7b89d6a8b3b94792a900fdba5b34b99743e78f36f8a69.
 
 """Local project settings for the 1989 Mod Studio consumer. Only canonical payloads enter a .roto."""
 import io
@@ -1072,6 +1106,7 @@ PACKAGE = re.compile(r'app\.buffer\.n1989\.mods(?:\.[a-z][a-z0-9_]{0,30}){1,4}')
 TITLE, WAKE, EXPORT, ICON = 'overlay/menu/subtitle.txt','overlay/player/wake.json','overlay/app/export.json','overlay/app/icon.png'
 CLOCK, GRAVITY, INTRO = 'overlay/game/clock.json', 'overlay/world/gravity.json', 'overlay/player/intro.json'
 WORLD = {CLOCK: ('scale',(0.5,1,2,4)), GRAVITY: ('multiplier',(0.5,1,1.5,2)), INTRO: ('scale',(20,))}
+OPTIMIZED = 'overlay/graphics/render-budget.json'
 STATS = 'overlay/hud/performance.json'
 SATURATION = 'overlay/visuals/saturation.json'
 MENU = 'overlay/ui/menu.json'
@@ -1079,7 +1114,7 @@ START_CREDITS = "overlay/start/credits.json"
 ROOM_SELECTOR = 'overlay/options/granny-spawn.json'
 ROOMS = ['basement','living-room','bedroom','middle-floor']
 LIBRARY_ICON = 'overlay/library/icon.png'  # presentation only; never a launcher or a winning game slot
-SLOTS = {ROOM_SELECTOR,LIBRARY_ICON,START_CREDITS,TITLE,WAKE,EXPORT,ICON,STATS,SATURATION,MENU,*WORLD}
+SLOTS = {OPTIMIZED,ROOM_SELECTOR,LIBRARY_ICON,START_CREDITS,TITLE,WAKE,EXPORT,ICON,STATS,SATURATION,MENU,*WORLD}
 
 def new():
     bundle=compiler.new_bundle()
@@ -1138,6 +1173,8 @@ def check_slots(parts):
             if type(x) not in (float,int) or v.keys()!={'multiplier'} or not 0<=x<=3:raise ValueError('Saturation multiplier must be between 0 and 3 (2 doubles saturation).')
         elif key==MENU:
             menu(json.loads(b.decode()))
+        elif key==OPTIMIZED:
+            if json.loads(b.decode())!={'profile':'mobile'}:raise ValueError('Use the built-in mobile render budget.')
         elif key==ROOM_SELECTOR:
             if json.loads(b.decode()) != {'rooms': ROOMS}:raise ValueError('Use exactly the four supported Granny spawn rooms in stop order.')
         elif key==START_CREDITS:
@@ -1248,7 +1285,7 @@ Android archive reader
 ======================
 
 Follow a manifest file row to the bytes that reach staging. A valid ZIP is only the first gate.
-26.16 stable · 1989/android/app/src/main/java/app/buffer/n1989/PackageFormat.kt (https://github.com/bufferclick/1989/blob/e71fcfdb1a3956dac4c6b84ac82b53b9b8637b5d/1989/android/app/src/main/java/app/buffer/n1989/PackageFormat.kt)
+26.17 stable source · 1989/android/app/src/main/java/app/buffer/n1989/PackageFormat.kt (https://github.com/bufferclick/1989/blob/905f019b4f7a7f52265342bece807e6bbc6510e8/1989/android/app/src/main/java/app/buffer/n1989/PackageFormat.kt)
 Source SHA-256: 55c43be695a3cfd296b5d329b97d55a02a5cf1a5bfdea758a2523445a83e81af.
 
 package app.buffer.n1989
@@ -1305,7 +1342,7 @@ Import, enable and order
 ========================
 
 Compare adding a new family with replacing an existing version. Look for the preserved priority and enabled flag.
-26.16 stable · 1989/android/app/src/main/java/app/buffer/n1989/Library.kt (https://github.com/bufferclick/1989/blob/e71fcfdb1a3956dac4c6b84ac82b53b9b8637b5d/1989/android/app/src/main/java/app/buffer/n1989/Library.kt)
+26.17 stable source · 1989/android/app/src/main/java/app/buffer/n1989/Library.kt (https://github.com/bufferclick/1989/blob/905f019b4f7a7f52265342bece807e6bbc6510e8/1989/android/app/src/main/java/app/buffer/n1989/Library.kt)
 Source SHA-256: 72ab1f045348fd5fc81e700db3673ed23cda01f6eba22af4ed21f57e93dd6805.
 
 package app.buffer.n1989
@@ -1396,8 +1433,8 @@ Winning slots on Android
 ========================
 
 Read validate() for exact accepted keys and types, then stack() for first-winner precedence. The pack does not select a class, field offset or arbitrary file to modify.
-26.16 stable · 1989/mod-studio/app/src/main/java/app/buffer/n1989/studio/Slots.kt (https://github.com/bufferclick/1989/blob/e71fcfdb1a3956dac4c6b84ac82b53b9b8637b5d/1989/mod-studio/app/src/main/java/app/buffer/n1989/studio/Slots.kt)
-Source SHA-256: 2ea4d90f03949c68ee7929d9ea502b71b908822e182a88902367797e795406bd.
+26.17 stable source · 1989/mod-studio/app/src/main/java/app/buffer/n1989/studio/Slots.kt (https://github.com/bufferclick/1989/blob/905f019b4f7a7f52265342bece807e6bbc6510e8/1989/mod-studio/app/src/main/java/app/buffer/n1989/studio/Slots.kt)
+Source SHA-256: 50f174a7de0f22a0ac0a521b63c23b7fedd80357050ffa1d6ed1a6c29a78c8b2.
 
 package app.buffer.n1989.studio
 
@@ -1419,14 +1456,16 @@ internal const val LIBRARY_ICON="overlay/library/icon.png"
 internal const val ICON="overlay/app/icon.png"
 internal const val CLOCK="overlay/game/clock.json"
 internal const val INTRO="overlay/player/intro.json"
+internal const val OPTIMIZED="overlay/graphics/render-budget.json"
 internal const val STATS="overlay/hud/performance.json"
 internal const val SATURATION="overlay/visuals/saturation.json"
 internal const val MENU="overlay/ui/menu.json"
 internal const val GRAVITY="overlay/world/gravity.json"
-internal val slots=linkedMapOf(GRANNY_ROOMS to "Four Granny spawn rooms",START_CREDITS to "Skip two startup credits",TITLE to "Menu subtitle",WAKE to "Wake-up ×10",EXPORT to "App name & filename",ICON to "Launcher icon",CLOCK to "Game clock",INTRO to "Intro clock ×20",GRAVITY to "World gravity", STATS to "FPS and frame time", SATURATION to "Game colour saturation", MENU to "Interactive mod menu")
+internal val slots=linkedMapOf(OPTIMIZED to "Mobile render budget and touch delivery",GRANNY_ROOMS to "Four Granny spawn rooms",START_CREDITS to "Skip two startup credits",TITLE to "Menu subtitle",WAKE to "Wake-up ×10",EXPORT to "App name & filename",ICON to "Launcher icon",CLOCK to "Game clock",INTRO to "Intro clock ×20",GRAVITY to "World gravity", STATS to "FPS and frame time", SATURATION to "Game colour saturation", MENU to "Interactive mod menu")
 internal const val STUDIO_GAME="app.buffer.n1989.grannylegacy.modded"
 internal data class Branding(val name:String="Granny: Legacy",val apk:String="1989-Modded-Granny.apk",val id:String=STUDIO_GAME)
 internal data class Stack(val rows:List<Library.Item>,val winners:Map<String,String>,val title:String?,val wake:Boolean,val intro:Boolean,val stats:Boolean,val saturation:Float,val menu:JSONObject?,val branding:Branding,val icon:ByteArray?,val world:Map<String,Float>) {
+    val optimized get()=OPTIMIZED in winners
     val selectGrannyRoom get()=GRANNY_ROOMS in winners
     val noStartCredits get()=START_CREDITS in winners
     val count=winners.values.toSet().size
@@ -1481,6 +1520,7 @@ internal object Packs {
                     require(a.length()==4 && (0..3).map { a.getString(it) }==listOf("basement","living-room","bedroom","middle-floor")){"Use the four supported Granny spawn rooms in order."}
                 }
                 START_CREDITS->require(objectOf(f.readBytes(),"skip").get("skip")==true){"No Start Credits expects skip: true."}
+                OPTIMIZED->require(objectOf(f.readBytes(),"profile").get("profile")=="mobile"){"Use the mobile render profile."}
                 STATS->require(objectOf(f.readBytes(),"enabled").get("enabled")==true){"Performance Stats expects enabled: true."}
                 INTRO->factor(f.readBytes(),"scale",setOf(20.0))
                 CLOCK->clock(f.readBytes())
@@ -1508,8 +1548,8 @@ How the player builds a game
 ============================
 
 Follow the resolved stack through recipe selection and generation of the local game configuration. The authorized stock input stays separate; a mod pack contains no signed game.
-26.16 stable · 1989/mod-studio/app/src/main/java/app/buffer/n1989/studio/StudioPlan.kt (https://github.com/bufferclick/1989/blob/e71fcfdb1a3956dac4c6b84ac82b53b9b8637b5d/1989/mod-studio/app/src/main/java/app/buffer/n1989/studio/StudioPlan.kt)
-Source SHA-256: fda12706378435f278b302a03d4363492adf9c5899d6f55ca92cfee2c1d9d297.
+26.17 stable source · 1989/mod-studio/app/src/main/java/app/buffer/n1989/studio/StudioPlan.kt (https://github.com/bufferclick/1989/blob/905f019b4f7a7f52265342bece807e6bbc6510e8/1989/mod-studio/app/src/main/java/app/buffer/n1989/studio/StudioPlan.kt)
+Source SHA-256: 7ef7b1176650903c349d552f1ef07534e195a94ca1942347124f697bb155c829.
 
 package app.buffer.n1989.studio
 
@@ -1541,16 +1581,16 @@ internal class StudioPlan(c:Context,private val stack:Stack,private val global:B
     private fun read(c:Context,n:String)=JSONObject(c.assets.open(n).bufferedReader().use{it.readText()})
     private val title=Scene(read(c,"profile.json"));private val spec=read(c,"wake.json").also{require(it.getString("stock")==STOCK_SHA && it.getInt("schema")==1)}
     override val packageId=stack.branding.id.also{require(studioPackage(it))}
-    override val editBundle=stack.title!=null || stack.wake || stack.intro || stack.world.isNotEmpty() || stack.noStartCredits || stack.selectGrannyRoom
-    private val world=if(stack.world.isEmpty() && !stack.noStartCredits) null else read(c,"world.json").also { require(it.getString("stock")==STOCK_SHA && it.getInt("schema")==1) }
+    override val editBundle=stack.title!=null || stack.wake || stack.intro || stack.world.isNotEmpty() || stack.noStartCredits || stack.selectGrannyRoom || stack.optimized
+    private val world=if(stack.world.isEmpty() && !stack.noStartCredits && !stack.optimized) null else read(c,"world.json").also { require(it.getString("stock")==STOCK_SHA && it.getInt("schema")==1) }
     private val rooms=if(!stack.selectGrannyRoom) null else read(c,"room-layouts.json").let { all->
         require(all.getString("stock")==STOCK_SHA && all.getInt("schema")==1)
         all.getJSONObject("variants").getJSONObject((if(stack.title!=null) "t" else "-")+(if(stack.intro) "i" else "-"))
     }
     private val intro=if(!stack.intro || rooms!=null) null else read(c,"intro.json").also { require(it.getString("stock")==STOCK_SHA && it.getInt("schema")==1) }
     override val extraImages=if(stack.icon==null) emptySet() else spec.getJSONObject("icons").keys().asSequence().toSet()
-    private val adapter=global || stack.stats || stack.menu!=null || stack.saturation!=1f
-    override val gameConfig=if(adapter) ("meter=${stack.stats}\nsaturation=${stack.saturation}\nmenu=${stack.menu?.let { android.util.Base64.encodeToString(it.toString().toByteArray(Charsets.UTF_8),android.util.Base64.NO_WRAP) } ?: ""}\n"+
+    private val adapter=global || stack.optimized || stack.stats || stack.menu!=null || stack.saturation!=1f
+    override val gameConfig=if(adapter) ("meter=${stack.stats}\noptimized=${stack.optimized}\nsaturation=${stack.saturation}\nmenu=${stack.menu?.let { android.util.Base64.encodeToString(it.toString().toByteArray(Charsets.UTF_8),android.util.Base64.NO_WRAP) } ?: ""}\n"+
             (if(global) "layoutGeneration=${java.util.UUID.randomUUID()}\nsettingsManager=${c.packageName}\nsettingsSigner=${hash(requireNotNull(c.packageManager.getPackageInfo(c.packageName,android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES).signingInfo).apkContentsSigners.single().toByteArray())}\n" else "")).toByteArray(Charsets.US_ASCII) else null
     override val frameMeter=if(!adapter) null else read(c,"frame-meter.json").let { spec ->
         val data=c.assets.open("frame-meter.bin").use { it.readBytes() };require(data.size==spec.getInt("bytes") && hash(data)==spec.getString("sha256"));spec.getString("member") to data
@@ -1601,6 +1641,11 @@ internal class StudioPlan(c:Context,private val stack:Stack,private val global:B
         }
         world?.let { bank->blocks(bank){r,data->
             val b=le(data)
+            // PlayerSettings may also be compacted by the credits recipe. Apply fixed-size
+            // graphics edits first so its copy operation carries the new field values along.
+            if(stack.optimized)r.optJSONArray("renderBudget")?.let { ops->for(k in 0 until ops.length()){
+                val op=ops.getJSONArray(k);val at=op.getInt(0);require(b.getInt(at)==op.getInt(1));b.putInt(at,op.getInt(2))
+            } }
             if(stack.noStartCredits)r.optJSONArray("boot")?.let { ops->for(k in 0 until ops.length()){
                 val op=ops.getJSONArray(k);val a=op.getInt(1);val v=op.getInt(2);val n=op.getInt(3)
                 when(op.getString(0)){
@@ -1644,7 +1689,7 @@ Stock-style scene authoring
 ===========================
 
 This is 1989 authoring code, not decompiled Granny C#. It works against a pinned arrangement of serialized objects rather than promising a generic scene editor.
-26.16 stable · 1989/title-build/tools/scene.py (https://github.com/bufferclick/1989/blob/e71fcfdb1a3956dac4c6b84ac82b53b9b8637b5d/1989/title-build/tools/scene.py)
+26.17 stable source · 1989/title-build/tools/scene.py (https://github.com/bufferclick/1989/blob/905f019b4f7a7f52265342bece807e6bbc6510e8/1989/title-build/tools/scene.py)
 Source SHA-256: 2979f801a64d3b4e73f19fa1a0f0e02e52087c77ca040e29715d7e3a5022225a.
 
 """Add a UI label to an exact plain Mobile 1.3.3 level0. No game code changes.
@@ -1752,7 +1797,7 @@ Rooms, slider and deferred activation
 =====================================
 
 Find clone_slider(), the selection relay, and the Play activation. Distinguish the Options handle, actual room relays, and presentation; a label alone cannot move Granny.
-26.17 development snapshot · 1989/spawn-lab/selector.py (https://github.com/bufferclick/1989/blob/a06696b368d46ad33e6c48f37e8faaa6d7d6eb45/1989/spawn-lab/selector.py)
+26.17 stable source · 1989/spawn-lab/selector.py (https://github.com/bufferclick/1989/blob/905f019b4f7a7f52265342bece807e6bbc6510e8/1989/spawn-lab/selector.py)
 Source SHA-256: 588178146c9f022be61ec3babcb17fcaf6394a060ec0c93c2ed385ed8cf0b19b.
 
 """A non-shipping Mobile 1.3.3 scene prototype. No executable patches or game input simulation.
@@ -1990,7 +2035,7 @@ Composing room, intro and world edits
 =====================================
 
 A recipe that works alone can still address the wrong block after a title edit. Look for exact input and layout checks; an unknown base must stop the build.
-26.16 stable · 1989/spawn-build/player_recipe.py (https://github.com/bufferclick/1989/blob/e71fcfdb1a3956dac4c6b84ac82b53b9b8637b5d/1989/spawn-build/player_recipe.py)
+26.17 stable source · 1989/spawn-build/player_recipe.py (https://github.com/bufferclick/1989/blob/905f019b4f7a7f52265342bece807e6bbc6510e8/1989/spawn-build/player_recipe.py)
 Source SHA-256: 63cf0f13425e178b1759cfe369b3b520c1391a2893f6252a972b319315b427d9.
 
 """Build sparse app-owned spawn edits for all existing title/intro/wake/world combinations.
@@ -2065,8 +2110,8 @@ Game frame delivery
 ===================
 
 Read onSurfaceTextureUpdated() and the resets on lifecycle changes. This is Java that ships in the local game, not Java accepted from a .roto.
-26.16 stable · 1989/performance-lab/android/src/app/buffer/n1989/game/StatsActivity.java (https://github.com/bufferclick/1989/blob/e71fcfdb1a3956dac4c6b84ac82b53b9b8637b5d/1989/performance-lab/android/src/app/buffer/n1989/game/StatsActivity.java)
-Source SHA-256: 633d743922958f1885c71ebe0770999f2447ec02b24f671554d6c265bb496947.
+26.17 stable source · 1989/performance-lab/android/src/app/buffer/n1989/game/StatsActivity.java (https://github.com/bufferclick/1989/blob/905f019b4f7a7f52265342bece807e6bbc6510e8/1989/performance-lab/android/src/app/buffer/n1989/game/StatsActivity.java)
+Source SHA-256: 13c713a83b9b2dc668458bdead599b6666d9b67f0fa1f329f395cee0235938be.
 
 package app.buffer.n1989.game;
 
@@ -2101,6 +2146,17 @@ public final class StatsActivity extends UnityPlayerActivity implements TextureV
     private long first, last;
     private int intervals;
     private boolean seenBuffer;
+    // Explicit adb log-tag opt-in on a test device. No frame records on ordinary
+    // installs, no network or file logging. Batch producer timestamps to avoid logging per frame.
+    private final boolean traceFrames=Log.isLoggable("RotoBench",Log.DEBUG);
+    private final StringBuilder stamps=traceFrames?new StringBuilder(1400):null;
+    private long batchStart;
+    private void trace(long stamp){
+        if(!traceFrames)return;
+        if(stamps.length()==0)batchStart=stamp;
+        stamps.append(stamp).append(' ');
+        if(stamp-batchStart>=500_000_000L || stamps.length()>1300){Log.d("RotoBench",stamps.toString());stamps.setLength(0);}
+    }
     private static View findPlayer(View node) {
         if (node.getClass().getName().equals("com.unity3d.player.UnityPlayer")) return node;
         if (node instanceof ViewGroup) {
@@ -2108,6 +2164,15 @@ public final class StatsActivity extends UnityPlayerActivity implements TextureV
             for (int i=0;i<g.getChildCount();i++) {View found=findPlayer(g.getChildAt(i)); if(found!=null)return found;}
         }
         return null;
+    }
+    // Ask Android to deliver this touchscreen gesture without waiting for its next
+    // input batch. Do not consume/replay events or start a high-frequency polling loop.
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+        if (game != null && game.optimized && event.getActionMasked()==android.view.MotionEvent.ACTION_DOWN
+                && event.isFromSource(android.view.InputDevice.SOURCE_TOUCHSCREEN)) {
+            getWindow().getDecorView().requestUnbufferedDispatch(event);
+        }
+        return super.dispatchTouchEvent(event);
     }
     @Override protected void onCreate(Bundle state) {
         // Games with a SurfaceView can render fine inside a software-composited Activity.
@@ -2121,8 +2186,8 @@ public final class StatsActivity extends UnityPlayerActivity implements TextureV
         meter=new TextView(this);meter.setTextColor(Color.WHITE);meter.setBackgroundColor(0xff141414);meter.setAlpha(0.5f);
         meter.setTextSize(10);meter.setIncludeFontPadding(false);meter.setTypeface(android.graphics.Typeface.MONOSPACE);int pad=Math.round(3*getResources().getDisplayMetrics().density);
         meter.setPadding(pad,pad/2,pad,pad/2);meter.setClickable(false);meter.setFocusable(false);meter.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);reset();
-        FrameLayout.LayoutParams pos=new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.LEFT);// Two physical pixels to the right of the 26.14 meter. Preserve its bottom inset, size and opacity.
-        pos.setMargins(pad*2+2,pad*2,pad*2,pad*2);
+        FrameLayout.LayoutParams pos=new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.LEFT);// Preserve the horizontal inset; lift by two physical pixels, independent of density.
+        pos.setMargins(pad*2+2,pad*2,pad*2,pad*2+2);
         try {
             player=findPlayer(content);if(player==null)throw new IllegalStateException();
             displayChanged=player.getClass().getMethod("displayChanged",int.class,Surface.class);
@@ -2136,6 +2201,7 @@ public final class StatsActivity extends UnityPlayerActivity implements TextureV
         attachMenu(content);
     }
     private void setSaturation(float amount){
+        if (amount==1f) { texture.setLayerPaint(new android.graphics.Paint()); return; }
         android.graphics.ColorMatrix matrix=new android.graphics.ColorMatrix();matrix.setSaturation(amount);
         android.graphics.Paint paint=new android.graphics.Paint();paint.setColorFilter(new android.graphics.ColorMatrixColorFilter(matrix));texture.setLayerPaint(paint);
     }
@@ -2154,7 +2220,7 @@ public final class StatsActivity extends UnityPlayerActivity implements TextureV
         try {return !Boolean.FALSE.equals(displayChanged.invoke(player,0,to));}
         catch (ReflectiveOperationException|RuntimeException unavailable) {return false;}
     }
-    private void reset(){first=last=0;intervals=0;if(meter!=null)meter.setText("— FPS · — ms");}
+    private void reset(){if(traceFrames)stamps.setLength(0);first=last=0;intervals=0;if(meter!=null)meter.setText("— FPS · — ms");}
     @Override protected void onResume(){super.onResume();foreground=true;reset();}
     @Override protected void onPause(){foreground=false;reset();super.onPause();}
     @Override public void onSurfaceTextureAvailable(SurfaceTexture s,int w,int h){
@@ -2168,6 +2234,7 @@ public final class StatsActivity extends UnityPlayerActivity implements TextureV
         long stamp=s.getTimestamp(); // producer's unscaled monotonic ns; redraws of our text never count
         if(!seenBuffer){Log.i("RotoFrameStats", "Received first game image; positive timestamp="+(stamp>0));seenBuffer=true;}
         if(stamp<=0||stamp==last)return;
+        trace(stamp);
         if(last==0||stamp<last||stamp-last>3_000_000_000L){first=last=stamp;intervals=0;return;}
         last=stamp;intervals++;
         if(stamp-first<700_000_000L)return;
@@ -2182,8 +2249,8 @@ The local menu action boundary
 ==============================
 
 GameSession reads fixed keys from the signed build and only uses preferences in its own context. A labelled button is not arbitrary game code.
-26.16 stable · 1989/performance-lab/android/src/app/buffer/n1989/game/GameSession.java (https://github.com/bufferclick/1989/blob/e71fcfdb1a3956dac4c6b84ac82b53b9b8637b5d/1989/performance-lab/android/src/app/buffer/n1989/game/GameSession.java)
-Source SHA-256: c33cc40027e6ff21b3dcc95103f48d29c1c0a7e3ea973c46f7e3bc8fcb986689.
+26.17 stable source · 1989/performance-lab/android/src/app/buffer/n1989/game/GameSession.java (https://github.com/bufferclick/1989/blob/905f019b4f7a7f52265342bece807e6bbc6510e8/1989/performance-lab/android/src/app/buffer/n1989/game/GameSession.java)
+Source SHA-256: e3a751f86e5a7d0204a77ed36ff6a6e1f65425aa22643a89693534b9ea940b80.
 
 package app.buffer.n1989.game;
 
@@ -2196,7 +2263,7 @@ import java.util.Properties;
 /** Only in the locally signed 1.3.3 game. No external storage, other app, account,
  * purchase flag, achievement or user-selected preference name is accessed here. */
 final class GameSession {
-    final boolean meter;
+    final boolean meter, optimized;
     final float saturation;
     final org.json.JSONObject menu;
     final boolean needsImage;
@@ -2223,6 +2290,7 @@ final class GameSession {
         Properties config = new Properties();
         try (InputStream in = c.getAssets().open("1989-game.properties")) { config.load(in); }
         catch (IOException e) { throw new IllegalStateException("Missing signed game configuration", e); }
+        optimized = "true".equals(config.getProperty("optimized"));
         meter = "true".equals(config.getProperty("meter"));
         saturation = Float.parseFloat(config.getProperty("saturation"));
         String encoded=config.getProperty("menu", "");
@@ -2278,7 +2346,7 @@ What resets when signing
 ========================
 
 Notice exactly which authored controls are reset on a new sign. Do not infer that the game data directory or the whole settings store is erased.
-26.16 stable · 1989/performance-lab/android/src/app/buffer/n1989/game/ControlLayout.java (https://github.com/bufferclick/1989/blob/e71fcfdb1a3956dac4c6b84ac82b53b9b8637b5d/1989/performance-lab/android/src/app/buffer/n1989/game/ControlLayout.java)
+26.17 stable source · 1989/performance-lab/android/src/app/buffer/n1989/game/ControlLayout.java (https://github.com/bufferclick/1989/blob/905f019b4f7a7f52265342bece807e6bbc6510e8/1989/performance-lab/android/src/app/buffer/n1989/game/ControlLayout.java)
 Source SHA-256: 02eda46a6fd746cd6e83c91383c6899f5acf5c7ea4c75f04b15126106424fca5.
 
 package app.buffer.n1989.game;
@@ -2309,7 +2377,7 @@ Portable global settings
 ========================
 
 The import is a bounded, versioned selection of preferences. It is not an account, a keystore or a complete Android backup.
-26.16 stable · 1989/performance-lab/android/src/app/buffer/n1989/game/GlobalSettings.java (https://github.com/bufferclick/1989/blob/e71fcfdb1a3956dac4c6b84ac82b53b9b8637b5d/1989/performance-lab/android/src/app/buffer/n1989/game/GlobalSettings.java)
+26.17 stable source · 1989/performance-lab/android/src/app/buffer/n1989/game/GlobalSettings.java (https://github.com/bufferclick/1989/blob/905f019b4f7a7f52265342bece807e6bbc6510e8/1989/performance-lab/android/src/app/buffer/n1989/game/GlobalSettings.java)
 Source SHA-256: d101bcede446859c621f78b1b37cbaeeae5e056bfd08af81308f97be68fffcde.
 
 package app.buffer.n1989.game;
@@ -2407,7 +2475,7 @@ Stable player discovery
 =======================
 
 A public game release is not necessarily a player release. Read the tag, package, version and asset checks before following an APK offer.
-26.16 stable · 1989/android/app/src/main/java/app/buffer/n1989/ManagerReleases.kt (https://github.com/bufferclick/1989/blob/e71fcfdb1a3956dac4c6b84ac82b53b9b8637b5d/1989/android/app/src/main/java/app/buffer/n1989/ManagerReleases.kt)
+26.17 stable source · 1989/android/app/src/main/java/app/buffer/n1989/ManagerReleases.kt (https://github.com/bufferclick/1989/blob/905f019b4f7a7f52265342bece807e6bbc6510e8/1989/android/app/src/main/java/app/buffer/n1989/ManagerReleases.kt)
 Source SHA-256: 0e17cfef21ebfd693b7fa12c6e3742983f3701fd3efb1ab59a980257614d9182.
 
 package app.buffer.n1989
@@ -2644,7 +2712,7 @@ Unity maintainer integration sample
 ===================================
 
 This is an example for an editable Unity project with a declared consumer. It is not the Mobile 1.3.3 source, not its production subtitle recipe and not an audio loader.
-26.16 stable · 1989/host/unity/Assets/1989/RotoMenuSubtitle.cs (https://github.com/bufferclick/1989/blob/e71fcfdb1a3956dac4c6b84ac82b53b9b8637b5d/1989/host/unity/Assets/1989/RotoMenuSubtitle.cs)
+26.17 stable source · 1989/host/unity/Assets/1989/RotoMenuSubtitle.cs (https://github.com/bufferclick/1989/blob/905f019b4f7a7f52265342bece807e6bbc6510e8/1989/host/unity/Assets/1989/RotoMenuSubtitle.cs)
 Source SHA-256: 8a6c1d434b865672e2e0485ce8193fe4a352bdb309bc83d35e8975ba050f185f.
 
 using System.Collections;
@@ -2741,7 +2809,7 @@ Two distinguishable audio controls
 ==================================
 
 These original rising/falling tones let a maintainer distinguish actual import and playback from one of the built-in themes. Generating the probes does not install a mod.
-26.16 stable · 1989/checks/chase-audio/make_probes.py (https://github.com/bufferclick/1989/blob/e71fcfdb1a3956dac4c6b84ac82b53b9b8637b5d/1989/checks/chase-audio/make_probes.py)
+26.17 stable source · 1989/checks/chase-audio/make_probes.py (https://github.com/bufferclick/1989/blob/905f019b4f7a7f52265342bece807e6bbc6510e8/1989/checks/chase-audio/make_probes.py)
 Source SHA-256: 1d431d280f06feb1b594b6d947bc02eb0cdf9e2e3a3a1be6b3fd476a797967de.
 
 """Make two quiet, original and distinguishable WAVs. No game, network, codecs or samples needed."""
@@ -2780,11 +2848,11 @@ if __name__=='__main__':
 
 
 39 / Source reader
-Candidate mobile profile
-========================
+Mobile rendering profile in player 26.17
+========================================
 
 Read the named field changes, the byte readback, and the invariants for unrelated objects. Inputs to this function belong to the host, never the package.
-26.17 development snapshot · 1989/world-settings/render_budget.py (https://github.com/bufferclick/1989/blob/a06696b368d46ad33e6c48f37e8faaa6d7d6eb45/1989/world-settings/render_budget.py)
+26.17 stable source · 1989/world-settings/render_budget.py (https://github.com/bufferclick/1989/blob/905f019b4f7a7f52265342bece807e6bbc6510e8/1989/world-settings/render_budget.py)
 Source SHA-256: 5c45757970a61286ece03e92719e3ed177e27cb5a9dd093585ed439ec0e4d1b2.
 
 """Compile one conservative Mobile 1.3.3 render profile. No FPS cap, time, AI or physics edits.
@@ -2841,7 +2909,7 @@ Frame interval statistics
 =========================
 
 Compute average FPS over elapsed time instead of averaging reciprocals. A 100 ms stall belongs in the distribution.
-26.17 development snapshot · 1989/optimization-lab/metrics.py (https://github.com/bufferclick/1989/blob/a06696b368d46ad33e6c48f37e8faaa6d7d6eb45/1989/optimization-lab/metrics.py)
+26.17 stable source · 1989/optimization-lab/metrics.py (https://github.com/bufferclick/1989/blob/905f019b4f7a7f52265342bece807e6bbc6510e8/1989/optimization-lab/metrics.py)
 Source SHA-256: f5dcfb71845695da862bdad168febb76513fc797d5d052a72547c2cf0aab0b1c.
 
 """Summarise one uninterrupted window of actual game buffer timestamps, including stalls."""
