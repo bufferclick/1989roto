@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-base="../" data-route="home" data-edition="6307d1e5053653a9"><head>
+<html lang="en" data-base="../" data-route="home" data-edition="d5ecf3d5079fb0cc"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111111"><meta name="referrer" content="no-referrer">
 <style>#entry-screen{display:none}html[data-preparing] body>:not(#entry-screen),html[data-session-pending] #account span{visibility:hidden}html[data-preparing] #entry-screen{display:grid}</style>
 <script>
@@ -9,21 +9,21 @@ try { const mode=localStorage.getItem('1989.theme'); if(mode==='dark'||mode==='l
 // cached module) the static site stays usable; never gate on a network success.
 document.documentElement.dataset.sessionPending='';
 setTimeout(()=>delete document.documentElement.dataset.sessionPending,12000);
-try { if(sessionStorage.getItem('1989.ready')!=='6307d1e5053653a9') {
+try { if(sessionStorage.getItem('1989.ready')!=='d5ecf3d5079fb0cc') {
   document.documentElement.dataset.preparing='';
   setTimeout(()=>{
     if (!document.documentElement.hasAttribute('data-preparing')) return;
     delete document.documentElement.dataset.preparing;
     // If the module never loaded, the static pages still work. Don't make the
     // reader wait through this same timeout again on the next link in this tab.
-    try { sessionStorage.setItem('1989.ready','6307d1e5053653a9'); } catch {}
+    try { sessionStorage.setItem('1989.ready','d5ecf3d5079fb0cc'); } catch {}
   },12000);
 } } catch { /* storage optional */ }
 </script>
 <link rel="prefetch" href="/mods/"><link rel="prefetch" href="/announcements/"><link rel="prefetch" href="/guide/">
 <link rel="canonical" href="https://1989.ro.to/downloads/"><title>Downloads — 1989</title><link rel="icon" href="../art/sigil.svg"><link rel="stylesheet" href="../archive.css?v=57f5022c285965e4">
-<script type="application/json" id="site-routes">["/","/downloads/","/downloads/android/","/downloads/compiler/","/downloads/windows/","/guide/","/guide/install/","/guide/authoring/","/guide/format/","/guide/testing/","/guide/publishing/","/guide/mobile-signing/","/guide/ai/","/mods/","/mods/fast-intro/","/mods/performance-stats/","/mods/no-start-credits/","/mods/granny-spawn-selector/","/mods/granny-optimized/","/mods/better-controls/","/mods/textures/","/mods/double-saturation/","/mods/legacy-granny/","/mods/low-gravity/","/mods/classic-wake/","/mods/practice-menu/","/mods/soft-fall/","/mods/field-clock/","/mods/lantern-shift/","/mods/left-middle/","/mods/low-middle/","/creators/bufferclick/","/announcements/","/account/","/account/submissions/","/submit/","/moderation/","/moderation/submissions/","/admin/","/admin/announcements/new/","/read/"]</script>
-<script defer src="../public-config.js"></script><script type="module" src="../app.js?v=6307d1e5053653a9"></script></head>
+<script type="application/json" id="site-routes">["/","/downloads/","/downloads/android/","/downloads/compiler/","/downloads/windows/","/guide/","/guide/install/","/guide/authoring/","/guide/format/","/guide/testing/","/guide/publishing/","/guide/mobile-signing/","/guide/ai/","/mods/","/mods/fast-intro/","/mods/performance-stats/","/mods/no-start-credits/","/mods/granny-spawn-selector/","/mods/granny-optimized/","/mods/better-controls/","/mods/textures/","/mods/double-saturation/","/creators/bufferclick/","/announcements/","/account/","/account/submissions/","/submit/","/moderation/","/moderation/submissions/","/admin/","/admin/announcements/new/","/read/"]</script>
+<script defer src="../public-config.js"></script><script type="module" src="../app.js?v=d5ecf3d5079fb0cc"></script></head>
 <body><div id="entry-screen" role="status" aria-label="Preparing 1989"><img alt="1989" src="/art/1989-transparent.svg" width="98" height="65"></div><button class="skip" type="button">Skip to content</button>
 <header class="toolbar"><div class="wrap head-inner">
 <a class="brand" href="/" aria-label="1989 home"><img src="/art/1989-transparent.svg" width="65" height="43" alt="1989"></a>
@@ -41,6 +41,6 @@ try { if(sessionStorage.getItem('1989.ready')!=='6307d1e5053653a9') {
 <section class="paper"><a class="release-card" href="/mods/"><div><h2>Browse mods</h2><p>Open a mod’s page for its details, author and file.</p></div><span aria-hidden="true">→</span></a></section>
 </div><aside class="quick"><h2>Getting started</h2><ol><li><b>Install the game</b><p>Get <a href="https://gamejolt.com/games/grannylegacy/1011593">Granny: Legacy Mobile</a> separately. The manager doesn’t include it.</p></li><li><b>Choose your mods</b><p>Download a file from Mods. In 1989, tap Add mod → Choose .roto files.</p></li><li><b>Sign and install</b><p>Preview the game icon and name on Home. Tap Sign Granny, confirm Android’s install prompt, and the signed game opens. Your original stays separate.</p></li></ol><a href="/guide/">Read the user guide →</a></aside></div>
 </main>
-<footer><div class="wrap footer-inner"><span><b>1989</b> &nbsp; by Buffer</span><span>Unofficial Granny: Legacy tools</span><a href="https://github.com/bufferclick/1989">View on GitHub</a><a href="/announcements/">Announcements</a></div><p class="wrap site-revision">PR #19</p></footer>
+<footer><div class="wrap footer-inner"><span><b>1989</b> &nbsp; by Buffer</span><span>Unofficial Granny: Legacy tools</span><a href="https://github.com/bufferclick/1989">View on GitHub</a><a href="/announcements/">Announcements</a></div><p class="wrap site-revision">PR #21</p></footer>
 <dialog id="sheet" aria-labelledby="dialog-title"><form method="dialog" class="dialog-head"><strong>1989</strong><button class="x" aria-label="Close dialog" value="close">×</button></form><div id="dialog-body"></div></dialog>
 <div id="toast" role="status" class="toast"></div></body></html>
