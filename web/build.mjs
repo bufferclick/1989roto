@@ -1,6 +1,6 @@
 import {handbook,oldChapters,txtPath} from './handbook/book.mjs';
 import {trustedRows,curatedFeed} from './src/first-party.js';
-import { downloads, catalogue, playerEdition } from './src/downloads.js';
+import { downloads, catalogue, playerEdition, siteUpdates } from './src/downloads.js';
 import { build } from 'esbuild';
 import { cp, readFile, writeFile, mkdir, rm, readdir, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -27,7 +27,7 @@ if (hasFeed) {
 await rm('dist',{force:true,recursive:true});
 for(const dir of ['admin','account','mods','art','downloads']) await mkdir('dist/'+dir,{recursive:true});
 if (offer) { await mkdir('dist/updates'); await cp('../updates/latest.json','dist/updates/latest.json'); await writeFile('dist/'+offer.apk,apk); }
-for (const asset of ['archive.css','public-config.js','art/sigil.svg','art/1989-transparent.svg','art/load-order.svg','art/pocket-menu.svg','art/double-saturation.svg',...catalogue.map(row=>row.icon)]) await cp('public/'+asset,'dist/'+asset);
+for (const asset of ['archive.css','public-config.js','art/sigil.svg','art/1989-transparent.svg','art/load-order.svg','art/double-saturation.svg',...catalogue.map(row=>row.icon)]) await cp('public/'+asset,'dist/'+asset);
 await cp('../downloads/roto-mod-compiler.exe','dist/downloads/roto-mod-compiler.exe');
 await writeFile('dist/.nojekyll',''); await writeFile('dist/CNAME','1989.ro.to\n');
 await build({absWorkingDir:process.cwd(),entryPoints:['src/app.js'],outdir:'dist',format:'esm',bundle:true,splitting:true,minify:true,target:'es2022',chunkNames:'assets/[name]-[hash]',legalComments:'eof'});
@@ -35,9 +35,11 @@ const bundleId = createHash('sha256').update(await readFile('dist/app.js')).dige
 const styleId = createHash('sha256').update(await readFile('dist/archive.css')).digest('hex').slice(0,16);
 // Keep 'mods' readable by a cached older site that only understands real downloads.
 const registry=curatedFeed(catalogue);
-const updates=JSON.parse(await readFile('src/mod-releases.json','utf8'));
+const issued=JSON.parse(await readFile('src/mod-releases.json','utf8'));
+const updates=[...issued,...siteUpdates];
 assert(new Set(updates.map(r=>r.bundleId)).size===updates.length && new Set(updates.map(r=>r.id)).size===updates.length);
 const listingKeys=new Set();
+registry.siteFiles={};
 for(const r of updates){
   assert(/^[a-z][a-z0-9]*(?:[.-][a-z0-9]+){1,6}$/.test(r.id) && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(r.bundleId) && /^\d{1,4}(?:\.\d{1,4}){1,2}$/.test(r.version));
   assert(/^[0-9a-f]{64}$/.test(r.sha256) && Number.isInteger(r.bytes) && r.bytes>0 && r.bytes<=17*1024*1024 && Array.isArray(r.legacy) && r.legacy.every(h=>/^[0-9a-f]{64}$/.test(h)));
@@ -46,6 +48,13 @@ for(const r of updates){
     assert(!row && !listingKeys.has(listing) && /^[-_A-Za-z0-9]{20}$/.test(listing) && /^\d{1,40}$/.test(githubId) && Number.isSafeInteger(revision) && revision>0 && download.startsWith('https://karnlinks.pages.dev/'));listingKeys.add(listing);
     assert(/^https:\/\/github\.com\/bufferclick\/1989\/releases\/download\/roto-(?:mods|compiler)-\d{2}\.\d{1,3}\/[A-Za-z0-9-]{1,80}\.roto$/.test(r.file));
   }else assert(row?.version===r.version && row.download===r.file,'Pack not bound to this catalogue release: '+r.id);
+  const name=r.file.split('/').at(-1);assert(/^[A-Za-z0-9-]{1,80}\.roto$/.test(name));
+  const dest=`packs/${r.sha256}/${name}`;
+  // Source checkout: use the exact separately issued package. The standalone Pages
+  // repository can rebuild offline using its previously published content-addressed file.
+  let bytes;try{bytes=await readFile('../../1989/mods/'+name);}catch(e){if(e.code!=='ENOENT')throw e;bytes=await readFile('../'+dest);}
+  assert.equal(bytes.length,r.bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),r.sha256,`Changed archive ${name}`);
+  await mkdir(path.dirname('dist/'+dest),{recursive:true});await writeFile('dist/'+dest,bytes);registry.siteFiles[r.id]='/'+dest;
 }
 // The shipping 26.13 parser does not understand a minimum edition. Do not offer
 // its users a meter update whose appearance requires the new renderer. Preserve
@@ -55,7 +64,7 @@ const previousStats=JSON.parse(await readFile('src/legacy-stats.json','utf8'));
 assert.equal(previousStats.id,'buffer.performance-stats');assert.equal(previousStats.version,'1.1');
 assert.equal(previousStats.bundleId,updates.find(r=>r.id===previousStats.id).bundleId);
 registry.updates=[...updates.filter(r=>r.requiresPlayer===undefined && r.id!==previousStats.id),previousStats];
-registry.playerUpdates=updates;
+registry.playerUpdates=issued;registry.siteUpdates=siteUpdates;
 trustedRows(registry);const feed=JSON.stringify(registry);
 await mkdir('dist/guide/ai',{recursive:true});await mkdir('dist/guide/authoring',{recursive:true});
 const book=await handbook();assert.equal(downloads.guide,txtPath);
@@ -82,10 +91,7 @@ for (const [slug,id] of Object.entries(oldChapters)) {
   add('guide/'+slug,'moved','Guide','This chapter has moved into the complete guide.',body(link('/guide/#ch-'+id,'Open chapter in the guide')));
 }
 add('mods','mods','Mods','Browse the catalogue. Open a card for details and its download.',catalogue.map(modCard).join(''),true);
-for(const v of catalogue)add('mods/'+v.slug,'mod',v.title,`v${v.version} · ${v.category}`,body(`<div class="detail-heading"><img class="mod-icon" src="/${v.icon}" alt=""><a href="/creators/bufferclick/">${credit}</a></div><p class="mod-description">${escape(v.description)}</p><div class="likes-bar" data-like-mod="${v.slug}" data-like-title="${escape(v.title)}"></div>${v.download?link(v.download,'Download .roto')+' '+link('/guide/#ch-install','How to install','button ghost'):'<p><b>Download not available yet.</b> Keep your installed player. This page will carry the file when the compatible player and mod are verified.</p>'}<dl><dt>Game</dt><dd>Granny: Legacy Mobile 1.3.3</dd><dt>Mod ID</dt><dd>${v.id}</dd><dt>Maintainer</dt><dd><a href="https://github.com/bufferclick">@bufferclick on GitHub</a></dd></dl><p><a href="/mods/">Back to mods</a></p>`));
-// Keep bookmarked detail URLs clear without re-listing retired mods or touching any phone library.
-for (const [slug,title] of [['pocket-menu','Pocket Menu'],['double-saturation','Double Saturation']])
-  add('mods/'+slug,'archive',title,'No longer listed',body('<p>This mod has been removed from the catalogue. Existing installations are unchanged.</p>'+link('/mods/','Browse current mods','button ghost')));
+for(const v of catalogue)add('mods/'+v.slug,'mod',v.title,`v${v.version} · ${v.category}`,body(`<div class="detail-heading"><img class="mod-icon" src="/${v.icon}" alt=""><a href="/creators/bufferclick/">${credit}</a></div><p class="mod-description">${escape(v.description)}</p><div class="likes-bar" data-like-mod="${v.slug}" data-like-title="${escape(v.title)}"></div>${v.download?link(registry.siteFiles[v.id],'Download .roto')+(v.download.startsWith('https://')?' '+link(v.download,'GitHub mirror','button ghost'):'')+' '+link('/guide/#ch-install','How to install','button ghost'):'<p><b>Download not available yet.</b> Keep your installed player. This page will carry the file when the compatible player and mod are verified.</p>'}${v.id==='buffer.no-start-credits' ? '<p>On player 26.14–26.17? '+link(downloads.legacyCredits,'Download Credits 1.0','button ghost')+'</p>' : ''}<dl><dt>Target</dt><dd>${v.category==='Other'?'Separate reader or lab · reference only in 1989':'Granny: Legacy Mobile 1.3.3'}</dd><dt>Mod ID</dt><dd>${v.id}</dd><dt>Maintainer</dt><dd><a href="https://github.com/bufferclick">@bufferclick on GitHub</a></dd></dl><p><a href="/mods/">Back to mods</a></p>`));
 add('creators/bufferclick','creator','@bufferclick','Creator profile',body(`${credit}<p><a href="https://github.com/bufferclick">GitHub profile</a></p>`)+catalogue.map(modCard).join(''),true);
 for(const [route,kind,title,intro] of [['announcements','bulletin','Announcements','News and release notes from Buffer.'],['account','account','Account','Your GitHub creator profile.'],['account/submissions','desk','My submissions','Review the status of your own listings.'],['submit','submit','Submit a mod','Send a private revision to Buffer for review.'],['moderation','moderation','Moderation','Account and submission controls for @bufferclick.'],['moderation/submissions','admin','All submitted mods','Review private revisions.'],['admin','admin','Staff access','Restricted moderation desk.'],['admin/announcements/new','post','Post announcement','Staff access required.']])add(route,kind,title,intro,'<noscript><p class="pane">Enable JavaScript to use the configured account or catalogue service.</p></noscript>',true);
 // GitHub Pages has no wildcard rewrite. Unknown, well-formed community paths travel via a
